@@ -32,29 +32,38 @@ import Header from "../components/Header"
 import Menu from "../components/Menu"
 import SessaoMenu from "../components/SessaoMenu"
 import Card from "../components/Card"
-import { dashboardEntregas, ultimasMovimentacoes } from "../service/EntregaService"
+import { dashboardEntregas, plataformaPorEntregas, ultimasMovimentacoes } from "../service/EntregaService"
 import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
 import { formatarDataHora } from "../utils/MaskUtil"
 
-const movimentacoes = [
-  { dia: "Seg", recebidas: 12, retiradas: 8 },
-  { dia: "Ter", recebidas: 15, retiradas: 11 },
-  { dia: "Qua", recebidas: 9, retiradas: 13 },
-  { dia: "Qui", recebidas: 18, retiradas: 12 },
-  { dia: "Sex", recebidas: 14, retiradas: 16 },
-  { dia: "Sab", recebidas: 20, retiradas: 10 },
-  { dia: "Dom", recebidas: 7, retiradas: 9 }
-]
-
-const plataformas = []
-
-const cores = ["#ea580c", "#1e3a8a", "#16a34a", "#9ca3af"]
+const cores = [
+  "#ea580c",
+  "#f97316", 
+  "#1e3a8a",
+  "#ec4899", 
+  "#0ea5e9", 
+  "#14b8a6",
+  "#7c3aed",
+  "#dc2626",
+  "#2563eb", 
+  "#0891b2", 
+  "#eab308", 
+  "#db2777", 
+  "#16a34a", 
+  "#84cc16", 
+  "#06b6d4", 
+  "#9333ea", 
+  "#65a30d", 
+  "#64748b", 
+  "#9ca3af"  
+];
 
 export default function Home() {
 
   const [dashboard, setDashboard] = useState(null)
   const [movimentacoes, setMovimentacoes] = useState([]);
+  const [plataformas, setPlataformas] = useState([]);
 
   const fetchDataCardDashboar = async () => {
     try {
@@ -69,15 +78,25 @@ export default function Home() {
     try {
       const response = await ultimasMovimentacoes();
       setMovimentacoes(response);
-      console.log(response);
     } catch (error) {
       notificacaoToast("Ops houve um erro ao consultar as ultimas movimentações das entregas", FEEDBACK_CODE.ERROR);
+    }
+  }
+
+  const fetchPlataformaPorEntregas = async () => {
+    try {
+      const response = await plataformaPorEntregas();
+      setPlataformas(response);
+      console.log(response);
+    } catch (error) {
+      notificacaoToast("Ops houve um erro ao consultar as plataformas por entrega", FEEDBACK_CODE.ERROR);
     }
   }
 
   useEffect(() => {
     fetchDataCardDashboar();
     fetchDataMovimentacoes();
+    fetchPlataformaPorEntregas();
   }, [])
 
   return (
@@ -216,38 +235,31 @@ export default function Home() {
                 {plataformas && plataformas.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-
                       <Pie
                         data={plataformas}
                         dataKey="quantidade"
-                        nameKey="nome"
+                        nameKey="plataforma"
                         cx="50%"
                         cy="50%"
                         innerRadius={65}
                         outerRadius={100}
                         paddingAngle={3}
                       >
-
                         {plataformas.map((item, index) => (
                           <Cell
-                            key={item.nome}
-                            fill={cores[index]}
+                            key={item.plataforma}
+                            fill={cores[index % cores.length]}
                           />
                         ))}
-
                       </Pie>
 
                       <Tooltip />
                       <Legend />
-
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
-                  <div className="h-full flex flex-col items-center justify-center text-gray-400">
-                    <p className="text-sm">Nenhuma plataforma encontrada no momento.</p>
-                  </div>
+                  <p>Nenhuma plataforma encontrada.</p>
                 )}
-
               </div>
 
             </section>

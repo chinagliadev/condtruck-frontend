@@ -101,3 +101,8 @@ export async function ultimasMovimentacoes() {
   const response = await api.get(`/entrega/movimentacao`);
   return response.data;
 }
+
+export async function plataformaPorEntregas() {
+  const response = await api.get(`/entrega/plataformas-entrega`);
+  return response.data;
+}
