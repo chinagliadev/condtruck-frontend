@@ -36,7 +36,6 @@ export default function Moradores() {
   const fetchData = async (filtrosAtuais = filtros) => {
     try {
       const data = await buscarMorador(filtrosAtuais);
-
       const moradoresFormatados = data.content.map((morador) => ({
         ...morador,
         cpf: mascaraCPFCensurado(morador.cpf),
@@ -49,7 +48,7 @@ export default function Moradores() {
       setMoradores(moradoresFormatados);
     } catch (error) {
       notificacaoToast("Ops houve um erro ao consultar os moradores", FEEDBACK_CODE.ERROR);
-    } 
+    }
   };
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
 import MensagemError from "../components/MensagemError"
 import { useAuth } from "../service/AuthContexto"
+import capaLogin from "../../src/assets/img/capa-login.png"
 
 const schema = yup
   .object({
@@ -34,27 +35,28 @@ export default function Login() {
     mode: "onTouched",
   })
 
-  const navigate = useNavigate();
-  const [erro, setError] = useState("");
+  const navigate = useNavigate()
+  const [erro, setError] = useState("")
   const { login } = useAuth()
 
   const onSubmitFormLogin = async (data) => {
-   try {
-     await login(data);
-     navigate("/home")
-   } catch (error) {
+    try {
+      await login(data)
+      navigate("/home")
+    } catch (error) {
       setError(error.response?.data?.message || "Email ou senha inválidos")
-   }
+    }
   }
 
   return (
-    <main className="min-h-screen grid grid-cols-3 gap-2">
+    <main className="min-h-screen grid grid-cols-1 lg:grid-cols-3">
 
-      <div className="flex items-center justify-center col-span-1">
+      {/* Coluna do formulário */}
+      <div className="flex items-center justify-center p-6 lg:col-span-1">
         <form
           onSubmit={handleSubmit(onSubmitFormLogin)}
           noValidate
-          className="bg-white rounded-lg p-6 flex flex-col gap-4"
+          className="bg-white rounded-lg p-6 flex flex-col gap-4 w-full max-w-sm"
         >
           <div className="mb-2 text-center">
             <h1 className="font-bold text-orange-600 text-4xl">
@@ -70,10 +72,9 @@ export default function Login() {
             <input
               id="input-email"
               type="email"
-              className={`border p-2 rounded-md ${errors.email ?
-                  'border-red-400 border-2'
-                  : ' border-blue-950 '
-                }`}
+              className={`border p-2 rounded-md ${
+                errors.email ? "border-red-400 border-2" : "border-blue-950"
+              }`}
               {...register("email")}
             />
             <MensagemError mensagem={errors.email?.message} />
@@ -84,22 +85,22 @@ export default function Login() {
             <input
               id="input-senha"
               type="password"
-              className={`border p-2 rounded-md ${errors.senha ?
-                  'border-red-400 border-2'
-                  : ' border-blue-950 '
-                }`}
+              className={`border p-2 rounded-md ${
+                errors.senha ? "border-red-400 border-2" : "border-blue-950"
+              }`}
               {...register("senha")}
             />
             <MensagemError mensagem={errors.senha?.message} />
           </div>
 
-          <button type="submit" className="w-full font-extrabold bg-orange-600 text-white py-1 px-3 rounded-md hover:bg-orange-700 transition-colors cursor-pointer" >
+          <button
+            type="submit"
+            className="w-full font-extrabold bg-orange-600 text-white p-2 rounded-md hover:bg-orange-700 transition-colors cursor-pointer"
+          >
             ENTRAR
           </button>
 
-          {erro && (
-            <div className="bg-red-200 p-2 rounded-md">{erro}</div>
-          )}
+          {erro && <div className="bg-red-200 p-2 rounded-md">{erro}</div>}
 
           <p className="text-center text-sm">
             Não possui cadastro?
@@ -109,19 +110,23 @@ export default function Login() {
           </p>
         </form>
       </div>
-      
-      <div className="bg-orange-600 col-span-2 flex flex-col justify-between p-10">
-        
-        <header className="text-white text-end text-5xl font-normal flex flex-col">
-          <span className="text-sm text-blue-950 font-bold" >Desenvolvido por</span>
-          @chinagliadev
-        </header>
-        
-        <footer className="p-6 text-end">
-          <h2 className="text-white font-extrabold text-9xl ">
-            CONDO<span className="text-blue-950">TRACK</span>
-          </h2>
-        </footer>
+
+      <div className="relative hidden lg:block lg:col-span-2 overflow-hidden bg-orange-600">
+        <img
+          src={capaLogin}
+          alt="Ilustração de login"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+
+        <div className="absolute inset-0 bg-blue-950/60" />
+          <div className="absolute bottom-12 left-12 right-12 text-white">
+            <h2 className="text-3xl font-bold">
+              Suas encomendas, sempre sob controle.
+            </h2>
+            <p className="mt-2 text-white/80">
+              Registre, acompanhe e avise os moradores em poucos cliques.
+            </p>
+          </div>
       </div>
 
     </main>
