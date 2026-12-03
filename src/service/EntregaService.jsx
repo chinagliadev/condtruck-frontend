@@ -31,6 +31,7 @@ export async function criarEntrega(entrega) {
  * @throws {import("axios").AxiosError} Se a requisição falhar.
  */
 export async function buscarEntregas(filtros) {
+
   const { pesquisa, bloco, apartamento } =
     typeof filtros === "string" ? { pesquisa: filtros } : filtros ?? {};
 
@@ -99,5 +100,25 @@ export async function dashboardEntregas() {
 
 export async function ultimasMovimentacoes() {
   const response = await api.get(`/entrega/movimentacao`);
+  return response.data;
+}
+
+export async function plataformaPorEntregas() {
+  const response = await api.get(`/entrega/plataformas-entrega`);
+  return response.data;
+}
+
+export async function entregasMes() {
+  const response = await api.get(`/entrega/entrega-por-mes`);
+  return response.data;
+}
+
+export const entregasPorDia = async () => {
+  const response = await api.get("/entrega/entrega-por-dia");
+  return response.data;
+}
+
+export const entregasParadasHaMaisTempo = async () => {
+  const response = await api.get("/entrega/entrega-parada-por-mais-tempo");
   return response.data;
 }

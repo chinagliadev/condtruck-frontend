@@ -1,30 +1,44 @@
 import React from "react"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Flower2, Truck } from "lucide-react"
 
 export default function Card({
   titulo,
-  subtitulo,
   valor = 0,
   rodape,
   Icone = AlertCircle,
-  corIcone = "bg-orange-600",
+  IconeDecorativo = Truck, 
 }) {
   return (
-    <div className="border rounded-md border-gray-300 p-2">
-      <div className="flex gap-2 items-center">
-        <Icone size={36} color="white" className={`${corIcone} rounded-lg p-1`} />
+    <div
+      className="
+        relative overflow-hidden
+        bg-orange-600 rounded-2xl p-5 text-white
+        shadow-sm hover:shadow-lg transition-all duration-300
+      "
+    >
+      <IconeDecorativo
+        aria-hidden="true"
+        strokeWidth={1}
+        className="
+          pointer-events-none absolute
+          -bottom-8 -right-8
+          h-40 w-40
+          rotate-12
+          text-white opacity-20
+        "
+      />
 
-        <div>
-          <h2 className="font-bold text-base">{titulo}</h2>
-          <span className="font-light text-sm text-gray-400">{subtitulo}</span>
+      <div className="relative z-10">
+        <div className="flex items-center gap-3">
+          <h2 className="font-medium text-base">{titulo}</h2>
         </div>
-      </div>
 
-      <div className="text-6xl">
-        <p className="font-bold">{valor}</p>
-      </div>
+        <p className="mt-6 text-4xl font-bold tracking-tight">{valor}</p>
 
-      <div className="text-sm text-gray-400 py-2">{rodape}</div>
+        <span className="mt-4 inline-block text-xs text-orange-50">
+          {rodape}
+        </span>
+      </div>
     </div>
   )
 }

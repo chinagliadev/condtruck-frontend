@@ -1,54 +1,111 @@
+
 import React from "react"
 import { NavLink } from "react-router"
-import { Menu as MenuIcon, House, Package, Users, HomeIcon, BoxIcon, UserGroup } from "lucide-react"
+import {
+  HomeIcon,
+  BoxIcon,
+  UserGroup,
+  LogOut,
+} from "lucide-react"
 
-/**
- * Cria o componente Menu - Navegação do Sistema
- *
- * @returns {JSX.Element} Renderiza o menu
- */
 export default function Menu() {
-
   const links = [
     { name: "Home", to: "/home", icon: HomeIcon },
     { name: "Entregas", to: "/entrega", icon: BoxIcon },
     { name: "Moradores", to: "/moradores", icon: UserGroup },
   ]
 
+  const linkStyle = ({ isActive }) =>
+    `flex items-center justify-center rounded-full transition-all duration-200 ${
+      isActive
+        ? "bg-orange-600 text-white shadow-sm"
+        : "text-gray-500 hover:bg-orange-100 hover:text-orange-600"
+    }`
+
   return (
-    <aside className="col-span-12 md:col-span-3 lg:col-span-2">
-      <div className="bg-white shadow-md rounded-sm p-3 w-full">
+    <>
+      {/* MENU DESKTOP */}
+      <aside className="hidden md:flex justify-center">
+        <div className="bg-white shadow-md rounded-full p-2 w-16 h-96 py-4 flex flex-col items-center">
+          <ul className="flex flex-col items-center gap-3">
+            {links.map((link) => {
+              const Icon = link.icon
 
-        <h3 className="flex items-center gap-2 bg-blue-950 p-2 rounded-sm font-bold text-white mb-2">
-          <MenuIcon size={16} />
-          Menu
-        </h3>
+              return (
+                <li key={link.to}>
+                  <NavLink
+                    to={link.to}
+                    title={link.name}
+                    className={(props) =>
+                      `${linkStyle(props)} w-11 h-11`
+                    }
+                  >
+                    <Icon size={20} />
+                  </NavLink>
+                </li>
+              )
+            })}
+          </ul>
 
-        <ul className="flex flex-col gap-2">
-          {links.map((link) => {
-            const Icon = link.icon
+          <NavLink
+            to="/login"
+            title="Sair"
+            className="mt-auto flex items-center justify-center w-11 h-11 rounded-full text-gray-500 hover:bg-red-100 hover:text-red-600 transition-all"
+          >
+            <LogOut size={20} />
+          </NavLink>
+        </div>
+      </aside>
 
-            return (
-              <li key={link.to}>
-                <NavLink
-                  to={link.to}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2 p-2 rounded-sm transition-colors duration-200 ${
-                      isActive
-                        ? "bg-orange-600 text-white font-semibold"
-                        : "bg-transparent hover:bg-orange-100"
-                    }`
-                  }
-                >
-                  <Icon size={18} />
-                  {link.name}
-                </NavLink>
-              </li>
-            )
-          })}
-        </ul>
+      {/* MENU MOBILE */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-[env(safe-area-inset-bottom)]">
+        <div className="bg-white/95 backdrop-blur-xl border border-gray-200 shadow-lg rounded-2xl px-2 py-2 mb-3">
+          <ul className="flex items-center justify-around">
+            {links.map((link) => {
+              const Icon = link.icon
 
-      </div>
-    </aside>
+              return (
+                <li key={link.to} className="flex-1">
+                  <NavLink
+                    to={link.to}
+                    className={({ isActive }) =>
+                      `flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all ${
+                        isActive
+                          ? "text-orange-600"
+                          : "text-gray-400 hover:text-orange-500"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          size={22}
+                          strokeWidth={isActive ? 2.5 : 2}
+                        />
+                        <span className="text-[10px] font-medium">
+                          {link.name}
+                        </span>
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              )
+            })}
+
+            <li className="flex-1">
+              <NavLink
+                to="/login"
+                className="flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-gray-400 hover:text-red-500 transition-all"
+              >
+                <LogOut size={22} />
+                <span className="text-[10px] font-medium">
+                  Sair
+                </span>
+              </NavLink>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </>
   )
 }

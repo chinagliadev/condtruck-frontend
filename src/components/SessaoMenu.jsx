@@ -8,12 +8,15 @@ import { Link } from "react-router"
  * @param {string} [props.textoButton] - Texto do botão (se omitido, o botão não aparece)
  * @param {React.ReactNode} props.children - Conteúdo da sessão
  */
-export default function SessaoMenu({ titulo, textoButton, children, icon: Icon, rotaCadastro = "" }) {
+export default function SessaoMenu({ titulo, textoButton, children, icon: Icon, rotaCadastro = "", temBackgorund= true }) {
+  
+  const isBackground = temBackgorund ? "bg-white border" : "";
+  
   return (
-    <section className="col-span-12 md:col-span-9 lg:col-span-10 bg-white border border-gray-300 rounded-md p-4">
+    <section className={`col-span-12 md:col-span-9 lg:col-span-10 ${isBackground} border-gray-300 rounded-md p-4`}>
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
-          {Icon && <Icon size={20} />} {titulo?.toUpperCase()}
+        <h1 className="text-xl md:text-sm font-bold flex items-center gap-2">
+          {Icon && <Icon size={16} />} {titulo?.toUpperCase()}
         </h1>
 
        {textoButton && (

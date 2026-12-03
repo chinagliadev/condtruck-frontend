@@ -27,7 +27,7 @@ export default function FiltroTabela({ onBuscar }) {
   }, [])
 
   const campo =
-    "border border-gray-300 py-2 px-3 rounded-md focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
+    "border border-gray-300 p-1 rounded-md focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
 
   return (
     <form onSubmit={pesquisarMorador} className="mt-5 flex flex-wrap items-center gap-3">
@@ -65,7 +65,7 @@ export default function FiltroTabela({ onBuscar }) {
 
       <button
         type="submit"
-        className="flex cursor-pointer items-center gap-2 rounded-md bg-blue-950 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-800"
+        className="flex cursor-pointer items-center gap-2 rounded-md bg-blue-950 py-1 px-3 font-medium text-white transition-colors hover:bg-blue-800"
       >
         <Search size={18} />
         Buscar

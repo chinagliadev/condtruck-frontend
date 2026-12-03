@@ -6,8 +6,9 @@ import * as yup from "yup"
 import MensagemError from "../components/MensagemError"
 import { criarUsuario } from "../service/UsuarioService"
 import { useNavigate } from "react-router"
-import {notificacaoToast } from "../components/NotificacaoToast"
+import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
+import capaLogin from "../../src/assets/img/capa-login.png"
 
 const schema = yup
   .object({
@@ -29,54 +30,58 @@ const schema = yup
  * @returns {JSX.Element} Renderiza o componente cadastro
  */
 export default function Cadastro() {
-  
+
   const navigation = useNavigate();
   const [error, setError] = useState("")
-  
+
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: yupResolver(schema),
     mode: "onTouched",
   })
 
 
-  
+
 
   const onSubmitFormCadastro = async (data) => {
-    
+
     try {
-      await criarUsuario(data); 
+      await criarUsuario(data);
       setError("");
       notificacaoToast("Cadastro realizado com sucesso ", FEEDBACK_CODE.SUCCESS);
       navigation("/");
     } catch (error) {
-      
+
       let mensagemError = ""
-      
-      if(error.status === 409){
+
+      if (error.status === 409) {
         mensagemError = "Email já possui cadastro no sistema"
       }
-      
-      setError( mensagemError || "Não foi possivel realizar o cadastro")
+
+      setError(mensagemError || "Não foi possivel realizar o cadastro")
 
     }
-    
+
   }
 
   return (
     <main className="min-h-screen grid grid-cols-3 gap-2">
 
-      <div className="bg-orange-600 col-span-2 flex flex-col justify-between p-10">
+      <div className="relative hidden lg:block lg:col-span-2 overflow-hidden bg-orange-600">
+        <img
+          src={capaLogin}
+          alt="Ilustração de login"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
 
-        <header className="text-white text-start text-5xl font-normal flex flex-col">
-          <span className="text-sm text-blue-950 font-bold">Desenvolvido por</span>
-          @chinagliadev
-        </header>
-
-        <footer className="p-6 text-start">
-          <h2 className="text-white font-extrabold text-9xl">
-            CONDO<span className="text-blue-950">TRACK</span>
+        <div className="absolute inset-0 bg-blue-950/60" />
+        <div className="absolute bottom-12 left-12 right-12 text-white">
+          <h2 className="text-3xl font-bold">
+            Suas encomendas, sempre sob controle.
           </h2>
-        </footer>
+          <p className="mt-2 text-white/80">
+            Registre, acompanhe e avise os moradores em poucos cliques.
+          </p>
+        </div>
       </div>
 
       <div className="flex items-center justify-center col-span-1">
@@ -99,9 +104,8 @@ export default function Cadastro() {
             <input
               id="input-nome"
               type="text"
-              className={`border p-2 rounded-md ${
-                errors.nome ? "border-red-400 border-2" : "border-blue-950"
-              }`}
+              className={`border p-2 rounded-md ${errors.nome ? "border-red-400 border-2" : "border-blue-950"
+                }`}
               {...register("nome")}
             />
             <MensagemError mensagem={errors.nome?.message} />
@@ -112,9 +116,8 @@ export default function Cadastro() {
             <input
               id="input-email"
               type="email"
-              className={`border p-2 rounded-md ${
-                errors.email ? "border-red-400 border-2" : "border-blue-950"
-              }`}
+              className={`border p-2 rounded-md ${errors.email ? "border-red-400 border-2" : "border-blue-950"
+                }`}
               {...register("email")}
             />
             <MensagemError mensagem={errors.email?.message} />
@@ -125,16 +128,15 @@ export default function Cadastro() {
             <input
               id="input-senha"
               type="password"
-              className={`border p-2 rounded-md ${
-                errors.senha ? "border-red-400 border-2" : "border-blue-950"
-              }`}
+              className={`border p-2 rounded-md ${errors.senha ? "border-red-400 border-2" : "border-blue-950"
+                }`}
               {...register("senha")}
             />
             <MensagemError mensagem={errors.senha?.message} />
           </div>
-          
+
           {
-            error && <MensagemError mensagem={error}/>
+            error && <MensagemError mensagem={error} />
           }
 
           <button

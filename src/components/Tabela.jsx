@@ -1,7 +1,6 @@
 import React from "react"
 import FiltroTabela from "./FiltroTabela.jsx"
-import Loading from "./Loading.jsx"
-import nadaEncontrado from "../assets/img/nadaEncontrado.png"
+
 
 /**
  * @param {Object} props
@@ -65,7 +64,7 @@ export default function Tabela({
                   className="hover:bg-orange-50 transition-colors duration-200"
                 >
                   {colunas.map((coluna) => (
-                    <td key={coluna.chave} className="px-4 py-3 text-gray-700 text-sm">
+                    <td key={coluna.chave} className="py-3 px-2 text-gray-700 text-sm">
                       {coluna.render ? coluna.render(item) : item[coluna.chave] ?? ""}
                     </td>
                   ))}
