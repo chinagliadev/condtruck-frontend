@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Header from "../../components/Header"
 import Logotipo from "../../components/Logotipo"
-import { CornerDownLeft, Check, ChevronDown } from "lucide-react"
+import { CornerDownLeft, Check, ChevronDown, X, ImagePlus } from "lucide-react"
 import { Link, useNavigate, useParams } from "react-router"
 import * as yup from "yup"
 import { useForm } from "react-hook-form"
@@ -42,7 +42,6 @@ const PLATAFORMAS = [
   { valor: "OUTROS", rotulo: "Outros" },
 ]
 
-// aceita tanto o valor do enum ("SUPERMERCADO") quanto o rótulo ("Supermercado Online")
 const resolverPlataforma = (valorApi) =>
   PLATAFORMAS.find((p) => p.valor === valorApi || p.rotulo === valorApi)?.valor ?? "OUTROS"
 
@@ -73,6 +72,11 @@ export default function EntregaForm() {
   const [moradores, setMoradores] = useState([])
   const [pesquisa, setPesquisa] = useState("")
   const [moradorSelecionado, setMoradorSelecionado] = useState(null)
+  const [foto, setFoto] = useState(null)
+  const [previewFoto, setPreviewFoto] = useState(null)
+  const [fotoAtual, setFotoAtual] = useState(null) // foto que já está salva na entrega (modo editar)
+  const [arrastando, setArrastando] = useState(false)
+  const inputFotoRef = useRef(null)
   const navigate = useNavigate()
   const { id } = useParams()
   const isEditar = Boolean(id)
@@ -92,6 +96,9 @@ export default function EntregaForm() {
       const morador = await buscarMoradorPorId(data.moradorId)
 
       setMoradorSelecionado(morador ?? null)
+      // AJUSTE: troque "fotoUrl" pelo nome real do campo no EntregaResponse.
+      // Se vier caminho relativo, prefixe com a base da API (ex.: `${import.meta.env.VITE_API_URL}${data.fotoUrl}`).
+      setFotoAtual(data.fotoUrl ?? null)
       reset({
         moradorId: String(data.moradorId),
         plataforma: resolverPlataforma(data.plataforma),
@@ -102,15 +109,25 @@ export default function EntregaForm() {
     }
   }
 
-  // busca de moradores: roda a cada digitação
   useEffect(() => {
     fetchDataMorador()
   }, [pesquisa])
 
-  // carga da entrega: roda só ao abrir a edição
   useEffect(() => {
     if (isEditar) fetchDataPorId()
   }, [id])
+
+  useEffect(() => {
+    if (!foto) {
+      setPreviewFoto(null)
+      return
+    }
+
+    const url = URL.createObjectURL(foto)
+    setPreviewFoto(url)
+
+    return () => URL.revokeObjectURL(url)
+  }, [foto])
 
   const onSubmitFormEntrega = async (data) => {
     const entrega = {
@@ -119,13 +136,17 @@ export default function EntregaForm() {
       descricao: data.descricao,
     }
 
-    try {
+    const formData = new FormData()
+    formData.append("entrega", new Blob([JSON.stringify(entrega)], { type: "application/json" }))
+    if (foto) {
+      formData.append("foto", foto)
+    }
 
+    try {
       if (isEditar) {
-        await atualizarEntrega(id, entrega);
-      }
-      else {
-        await criarEntrega(entrega)
+        await atualizarEntrega(id, formData)
+      } else {
+        await criarEntrega(formData)
       }
 
       notificacaoToast(
@@ -138,6 +159,30 @@ export default function EntregaForm() {
       notificacaoToast(mensagemApi || "Erro ao salvar a entrega", FEEDBACK_CODE.ERROR)
     }
   }
+
+  const selecionarFoto = (arquivo) => {
+    if (!arquivo) return
+    if (!arquivo.type.startsWith("image/")) {
+      notificacaoToast("Selecione um arquivo de imagem", FEEDBACK_CODE.ERROR)
+      return
+    }
+    setFoto(arquivo)
+  }
+
+  const removerFoto = () => {
+    setFoto(null)
+    if (inputFotoRef.current) inputFotoRef.current.value = ""
+  }
+
+  const aoSoltarFoto = (e) => {
+    e.preventDefault()
+    setArrastando(false)
+    selecionarFoto(e.dataTransfer.files?.[0])
+  }
+
+  // Nova foto escolhida tem prioridade; senão mostra a foto que já está salva
+  const imagemExibida = previewFoto ?? fotoAtual
+  const exibindoFotoAtual = !previewFoto && Boolean(fotoAtual)
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -256,6 +301,73 @@ export default function EntregaForm() {
                 {...register("descricao")}
               />
               <MensagemError mensagem={errors.descricao?.message} />
+            </div>
+          </div>
+
+          <div className="mb-2 mt-2">
+            <div className="flex flex-col gap-1">
+              <span>Foto da entrega</span>
+
+              <div className="relative">
+                <label
+                  htmlFor="input-foto"
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setArrastando(true)
+                  }}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) setArrastando(false)
+                  }}
+                  onDrop={aoSoltarFoto}
+                  className={`flex flex-col items-center justify-center gap-2 w-full min-h-48 p-4 text-center rounded-md border-2 border-dashed cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-orange-500 ${
+                    arrastando
+                      ? "border-orange-600 bg-orange-50"
+                      : "border-blue-950/40 bg-gray-50 hover:bg-gray-100"
+                  }`}
+                >
+                  <input
+                    id="input-foto"
+                    ref={inputFotoRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => selecionarFoto(e.target.files?.[0])}
+                    className="sr-only"
+                  />
+
+                  {imagemExibida ? (
+                    <>
+                      <img
+                        src={imagemExibida}
+                        alt="Preview da foto da entrega"
+                        className="max-h-40 rounded-md border border-gray-300 object-contain"
+                      />
+                      <span className="text-sm text-gray-500">
+                        {exibindoFotoAtual ? "Foto atual. " : ""}Clique ou arraste para trocar
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <ImagePlus className="size-10 text-gray-400" />
+                      <span className="font-semibold text-gray-700">
+                        Arraste a foto da entrega aqui
+                      </span>
+                      <span className="text-sm text-gray-500">ou clique para selecionar</span>
+                    </>
+                  )}
+                </label>
+
+                {foto && (
+                  <button
+                    type="button"
+                    onClick={removerFoto}
+                    aria-label="Remover foto selecionada"
+                    className="absolute top-2 right-2 bg-white border border-gray-300 rounded-full p-1 hover:bg-gray-100"
+                  >
+                    <X className="size-4" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

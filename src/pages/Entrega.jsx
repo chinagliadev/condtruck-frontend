@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { BoxIcon, PackageCheck, Pencil } from "lucide-react"
+import { BoxIcon, PackageCheck, Pencil, X } from "lucide-react"
 import Header from "../components/Header"
 import Menu from "../components/Menu"
 import SessaoMenu from "../components/SessaoMenu"
@@ -12,34 +12,57 @@ import ModalRetiradaEntrega from "./form/ModalRetiradaEntrega"
 import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
 
-const colunas = [
-  {
-    titulo: "Destinatário",
-    chave: "destinatario",
-    render: (entrega) => <span className="font-bold">{entrega.destinatario}</span>
-  },
-  { titulo: "Plataforma", chave: "plataforma" },
-  { titulo: "Descrição", chave: "descricao" },
-  { titulo: "Recebido(a) em", chave: "recebidoEm" },
-  { titulo: "Recebido(a) por", chave: "recebidoPor" },
-  { titulo: "Data da retirada", chave: "dataRetirada" },
-  {
-    titulo: "Status",
-    chave: "status",
-    render: (entrega) => <StatusBadge status={entrega.status} />
-  },
-  { titulo: "Retirado por", chave: "retiradaPor" },
-]
-
-
 export default function Entrega() {
 
   const [entregas, setEntregas] = useState([]);
   const [modalRetirada, setModalRetirada] = useState(false);
   const [entregaSelecionada, setEntregaSelecionada] = useState(null);
   const [filtros, setFiltros] = useState({ pesquisa: "", bloco: "", apartamento: "" });
+  const [fotoAberta, setFotoAberta] = useState(null);
 
   const navigate = useNavigate();
+
+  const colunas = [
+    {
+      titulo: "Foto",
+      chave: "fotoUrl",
+      render: (entrega) => (
+        <div className="flex justify-center">
+          {entrega.fotoUrl ? (
+            <button
+              type="button"
+              onClick={() => setFotoAberta(entrega.fotoUrl)}
+              aria-label="Ampliar foto da entrega"
+            >
+              <img
+                src={entrega.fotoUrl}
+                alt="Foto da entrega"
+                className="w-12 h-12 object-cover rounded-md border border-gray-200 hover:opacity-80 transition-opacity cursor-pointer"
+              />
+            </button>
+          ) : (
+            <span className="text-gray-400 text-sm">Não possui foto</span>
+          )}
+        </div>
+      )
+    },
+    {
+      titulo: "Destinatário",
+      chave: "destinatario",
+      render: (entrega) => <span className="font-bold">{entrega.destinatario}</span>
+    },
+    { titulo: "Plataforma", chave: "plataforma" },
+    { titulo: "Descrição", chave: "descricao" },
+    { titulo: "Recebido(a) em", chave: "recebidoEm" },
+    { titulo: "Recebido(a) por", chave: "recebidoPor" },
+    { titulo: "Data da retirada", chave: "dataRetirada" },
+    {
+      titulo: "Status",
+      chave: "status",
+      render: (entrega) => <StatusBadge status={entrega.status} />
+    },
+    { titulo: "Retirado por", chave: "retiradaPor" },
+  ]
 
   const fetchData = async (filtroAtuais = filtros) => {
     try {
@@ -57,6 +80,14 @@ export default function Entrega() {
 
   useEffect(() => {
     fetchData();
+  }, [])
+
+  useEffect(() => {
+    const fecharComEsc = (e) => {
+      if (e.key === "Escape") setFotoAberta(null)
+    }
+    document.addEventListener("keydown", fecharComEsc)
+    return () => document.removeEventListener("keydown", fecharComEsc)
   }, [])
 
   const handleRetiradaEntrega = async (moradorId) => {
@@ -139,6 +170,28 @@ export default function Entrega() {
         onConfirm={handleRetiradaEntrega}
         nome={entregaSelecionada?.destinatario}
       />
+
+      {fotoAberta && (
+        <div
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+          onClick={() => setFotoAberta(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setFotoAberta(null)}
+            aria-label="Fechar"
+            className="absolute top-4 right-4 text-white hover:text-gray-300"
+          >
+            <X size={32} />
+          </button>
+          <img
+            src={fotoAberta}
+            alt="Foto da entrega em tamanho real"
+            className="max-w-full max-h-full rounded-md"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </main>
   )
 }
