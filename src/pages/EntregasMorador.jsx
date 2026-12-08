@@ -3,10 +3,21 @@ import Header from "../components/Header"
 import { Link, useParams } from "react-router"
 import { CornerDownLeft, TruckIcon, Search } from "lucide-react"
 import Logotipo from "../components/Logotipo"
+import StatusBadge from "../components/StatusBadge"
 import { buscarEntregaPorMorador } from "../service/MoradorService"
 import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
 import { formatarDataHora } from "../utils/MaskUtil"
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+  ItemActions,
+} from "@/components/ui/item"
 
 export default function EntregasMorador() {
   const { id } = useParams()
@@ -111,41 +122,53 @@ export default function EntregasMorador() {
               )}
             </div>
 
-            <ul className="flex flex-col gap-2 max-h-96 overflow-y-auto pr-2">
+            <ItemGroup className="gap-2 max-h-96 overflow-y-auto pr-2">
               {entregas.length === 0 && (
-                <li className="text-sm text-gray-500 text-center">Nenhuma entrega encontrada.</li>
+                <p className="text-sm text-gray-500 text-center">Nenhuma entrega encontrada.</p>
               )}
 
               {entregas.map((entrega) => (
-                <li
+                <Item
                   key={entrega.id}
-                  className="bg-gray-50 border border-gray-300 rounded-lg p-2 text-blue-950 font-semibold text-xs flex items-center justify-between"
+                  role="listitem"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 border-gray-200"
                 >
-                  <div className="flex items-center gap-2">
-                    <TruckIcon size={20} />
-                    <div className="flex flex-col gap-0.5">
-                      <p className="font-bold text-xs">
-                        Plataforma: {entrega.plataforma ?? "Não informado"}
-                      </p>
-                      <span>
-                        Data de Entrega:{" "}
-                        {entrega.recebidoEm ? formatarDataHora(entrega.recebidoEm) : "Data não informada"}
-                      </span>
-                    </div>
-                  </div>
+                  <ItemMedia >
+                    <TruckIcon size={12} />
+                  </ItemMedia>
 
-                  <div className="flex flex-col gap-0.5">
-                    <p className="font-bold text-xs">
-                      Retirada por: {entrega.retiradaPor ?? "Aguardando"}
-                    </p>
-                    <span>
-                      Data de Retirada:{" "}
-                      {entrega.dataRetirada ? formatarDataHora(entrega.dataRetirada) : "Aguardando"}
-                    </span>
-                  </div>
-                </li>
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="text-blue-950 font-bold">
+                      {entrega.plataforma ?? "Não informado"}
+                    </ItemTitle>
+                    <ItemDescription className="text-xs text-gray-500">
+                      Chegou em{" "}
+                      {entrega.recebidoEm ? formatarDataHora(entrega.recebidoEm) : "data não informada"}
+                    </ItemDescription>
+                  </ItemContent>
+
+                  <ItemActions className="text-xs">
+                    <StatusBadge
+                      status={entrega.status ?? (entrega.dataRetirada ? "Entregue" : "Aguardando")}
+                    />
+                  </ItemActions>
+
+                  {entrega.dataRetirada && (
+                    <ItemFooter className="border-t border-gray-100 pt-2 text-xs text-gray-500">
+                      <span>
+                        Retirada por{" "}
+                        <span className="font-semibold text-blue-950">
+                          {entrega.retiradaPor ?? "não informado"}
+                        </span>
+                      </span>
+                      <span>{formatarDataHora(entrega.dataRetirada)}</span>
+                    </ItemFooter>
+                  )}
+                </Item>
               ))}
-            </ul>
+            </ItemGroup>
           </div>
         </div>
       </main>

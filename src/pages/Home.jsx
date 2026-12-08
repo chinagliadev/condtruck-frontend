@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react"
 import {
   Package,
@@ -7,26 +6,39 @@ import {
   Clock,
   HomeIcon,
   CalendarDays,
+  TrendingUp,
+  User2Icon,
 } from "lucide-react"
 
 import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item"
+
+import {
   ResponsiveContainer,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   PieChart,
   Pie,
-  Cell,
-  Legend
+  LabelList
 } from "recharts"
 
 import Header from "../components/Header"
 import Menu from "../components/Menu"
 import SessaoMenu from "../components/SessaoMenu"
 import Card from "../components/Card"
+import dashboardHome from "../assets/img/dashboard-home.png"
+import { User2 } from "lucide-react"
 
 import {
   dashboardEntregas,
@@ -41,27 +53,34 @@ import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
 import { formatarDataHora } from "../utils/MaskUtil"
 
-const cores = [
-  "#ea580c",
-  "#f97316",
-  "#1e3a8a",
-  "#ec4899",
-  "#0ea5e9",
-  "#14b8a6",
-  "#7c3aed",
-  "#dc2626",
-  "#2563eb",
-  "#0891b2",
-  "#eab308",
-  "#db2777",
-  "#16a34a",
-  "#84cc16",
-  "#06b6d4",
-  "#9333ea",
-  "#65a30d",
-  "#64748b",
-  "#9ca3af"
-]
+const coresLaranja = ["#fb923c", "#f97316", "#ea580c", "#c2410c", "#9a3412"]
+
+function agruparPlataformas(lista) {
+  const ehOutros = (item) => /^outr[oa]s?$/i.test(item.plataforma ?? "")
+
+  const ordenadas = lista
+    .map((item) => ({ ...item, quantidade: Number(item.quantidade) }))
+    .sort((a, b) => b.quantidade - a.quantidade)
+
+  const principais = ordenadas.filter((item) => !ehOutros(item)).slice(0, 4)
+
+  const totalOutros = ordenadas
+    .filter((item) => !principais.includes(item))
+    .reduce((soma, item) => soma + item.quantidade, 0)
+
+  if (totalOutros > 0) {
+    principais.push({ plataforma: "Outros", quantidade: totalOutros })
+  }
+
+  return principais.map((item, index) => ({ ...item, fill: coresLaranja[index] }))
+}
+
+
+function corAtraso(dias) {
+  if (dias > 7) return "text-red-800"
+  if (dias > 3) return "text-orange-800"
+  return "text-gray-700"
+}
 
 export default function Home() {
 
@@ -121,9 +140,8 @@ export default function Home() {
     try {
       const response = await entregasParadasHaMaisTempo()
       setEntregaParadasHaMaisTempo(response)
-      console.log(response)
     } catch (error) {
-      notificacaoToast("Ops houve um erro ao consultar as entregas por dia", FEEDBACK_CODE.ERROR)
+      notificacaoToast("Ops houve um erro ao consultar as entregas paradas há mais tempo", FEEDBACK_CODE.ERROR)
     }
   }
 
@@ -136,8 +154,12 @@ export default function Home() {
     fetchEntregasParadasHaMaisTempo()
   }, [])
 
+  const dadosPizza = agruparPlataformas(plataformas ?? [])
+  const totalEncomendas = dadosPizza.reduce((soma, item) => soma + item.quantidade, 0)
+  const lider = dadosPizza[0]
+
   return (
-    <main className="bg-gray-100 min-h-screen pb-24 md:pb-0">
+    <main className="background-main min-h-screen pb-24 md:pb-0">
 
       <Header />
 
@@ -145,311 +167,380 @@ export default function Home() {
 
         <Menu />
 
-        <SessaoMenu titulo="Dashboard" icon={HomeIcon} temBackgorund={false}>
+        <SessaoMenu titulo="" icon={HomeIcon} temBackgorund={false}>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-3">
+          {/* GRID 8 / 4 */}
+          <div className="grid grid-cols-12 gap-4 mt-3">
 
-            <Card
-              titulo="Pendentes agora"
-              subtitulo="aguardando retirada"
-              valor={dashboard?.pendentesAgora ?? 0}
-              rodape="na portaria neste momento"
-              Icone={Package}
-              corIcone="bg-orange-600"
-            />
+            {/* ======================= ESQUERDA (8/12) ======================= */}
+            <div className="col-span-12 xl:col-span-8 flex flex-col gap-4 min-w-0">
 
-            <Card
-              titulo="Recebidas hoje"
-              subtitulo="chegaram hoje"
-              valor={dashboard?.chegaramHoje ?? 0}
-              rodape="novas encomendas"
-              Icone={PackagePlus}
-              corIcone="bg-blue-950"
-            />
+              {/* CARDS */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
-            <Card
-              titulo="Entregues hoje"
-              subtitulo="retiradas hoje"
-              valor={dashboard?.entreguesHoje ?? 0}
-              rodape="retiradas concluídas"
-              Icone={PackageCheck}
-              corIcone="bg-green-600"
-            />
+                <Card
+                  titulo="Pendentes agora"
+                  subtitulo="aguardando retirada"
+                  valor={dashboard?.pendentesAgora ?? 0}
+                  rodape="na portaria neste momento"
+                  Icone={Package}
+                  corIcone="bg-orange-600"
+                />
 
-            <Card
-              titulo="Paradas há mais de 3 dias"
-              subtitulo="precisam de atenção"
-              valor={dashboard?.pendentesMaisTresDias ?? 0}
-              rodape="pendentes antigas"
-              Icone={Clock}
-              corIcone="bg-red-600"
-            />
+                <Card
+                  titulo="Recebidas hoje"
+                  subtitulo="chegaram hoje"
+                  valor={dashboard?.chegaramHoje ?? 0}
+                  rodape="novas encomendas"
+                  Icone={PackagePlus}
+                  corIcone="bg-blue-950"
+                />
 
-          </div>
+                <Card
+                  titulo="Entregues hoje"
+                  subtitulo="retiradas hoje"
+                  valor={dashboard?.entreguesHoje ?? 0}
+                  rodape="retiradas concluídas"
+                  Icone={PackageCheck}
+                  corIcone="bg-green-600"
+                />
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-5">
+                <Card
+                  titulo="Paradas há mais de 3 dias"
+                  subtitulo="precisam de atenção"
+                  valor={dashboard?.pendentesMaisTresDias ?? 0}
+                  rodape="pendentes antigas"
+                  Icone={Clock}
+                  corIcone="bg-red-600"
+                />
 
-            <section className="bg-white border border-gray-200 rounded-lg p-4">
-
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <h3 className="font-bold text-gray-800">
-                    Entregas paradas há mais tempo
-                  </h3>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Top 10 mais antigas aguardando retirada
-                  </p>
-                </div>
               </div>
 
-              <div className="h-72 overflow-y-auto pr-2">
+              {/* EVOLUÇÃO + PLATAFORMAS */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-                {entregaParadasHaMaisTempo.length > 0 ? (
-                  <ul className="flex flex-col gap-2">
+                {/* EVOLUÇÃO DAS ENTREGAS */}
+                <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0 flex flex-col">
 
-                    {entregaParadasHaMaisTempo.map((entrega, index) => (
-                      <li
-                        key={`${entrega.nome}-${entrega.chegada}-${index}`}
-                        className="bg-gray-50 border border-gray-300 rounded-lg p-3 text-blue-950 font-semibold text-xs"
-                      >
-                        <div className="flex items-center justify-between w-full gap-3">
+                  <div className="flex items-center justify-between mb-5">
+                    <div>
+                      <h3 className="font-bold text-gray-800">
+                        Evolução das entregas
+                      </h3>
 
-                          <div className="flex flex-col gap-1">
-                            <p className="font-bold">
-                              {entrega.nome}
-                            </p>
-
-                            <span>
-                              {entrega.bloco}, Apartamento: {entrega.apartamento}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-col gap-1 text-right shrink-0">
-                            <p className="font-bold bg-red-200 rounded-sm text-red-950 text-center p-1">
-                              {entrega.dias_passados} Dias
-                            </p>
-                          </div>
-
-                        </div>
-                      </li>
-                    ))}
-
-                  </ul>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-center text-gray-400">
-                    <p className="text-sm">
-                      Nenhuma entrega encontrada.
-                    </p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Entregas recebidas nos últimos 30 dias
+                      </p>
+                    </div>
                   </div>
-                )}
 
-              </div>
+                  <div className="flex-1 min-h-72 bg-white rounded-md p-2">
 
-            </section>
+                    {entregasDia && entregasDia.length > 0 ? (
+                      <ResponsiveContainer width="100%" height="100%" minHeight={272}>
+                        <AreaChart data={entregasDia}>
 
-            {/* PLATAFORMAS */}
-            <section className="bg-white border border-gray-200 rounded-lg p-4">
+                          <defs>
+                            <linearGradient id="fillEntregas" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#ea580c" stopOpacity={0.8} />
+                              <stop offset="95%" stopColor="#ea580c" stopOpacity={0.1} />
+                            </linearGradient>
+                          </defs>
 
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <h3 className="font-bold text-gray-800">
-                    Encomendas por plataforma
-                  </h3>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Distribuição das encomendas recebidas
-                  </p>
-                </div>
-              </div>
-
-              <div className="h-72">
-
-                {plataformas && plataformas.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-
-                      <Pie
-                        data={plataformas}
-                        dataKey="quantidade"
-                        nameKey="plataforma"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={65}
-                        outerRadius={100}
-                        paddingAngle={3}
-                      >
-                        {plataformas.map((item, index) => (
-                          <Cell
-                            key={item.plataforma}
-                            fill={cores[index % cores.length]}
+                          <CartesianGrid
+                            vertical={false}
+                            stroke="#e5e7eb"
                           />
-                        ))}
-                      </Pie>
 
-                      <Tooltip />
-                      <Legend />
+                          <XAxis
+                            dataKey="dia"
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={8}
+                            minTickGap={32}
+                            tick={{ fill: "#6b7280", fontSize: 11 }}
+                          />
 
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-center text-gray-400">
-                    <p className="text-sm">
-                      Nenhuma plataforma encontrada.
-                    </p>
-                  </div>
-                )}
+                          <YAxis
+                            allowDecimals={false}
+                            axisLine={false}
+                            tickLine={false}
+                            tick={{ fill: "#6b7280", fontSize: 12 }}
+                          />
 
-              </div>
+                          <Tooltip
+                            cursor={false}
+                            contentStyle={{
+                              borderRadius: 8,
+                              border: "1px solid #e5e7eb",
+                              fontSize: 12
+                            }}
+                          />
 
-            </section>
+                          <Area
+                            type="monotone"
+                            dataKey="quantidade"
+                            name="Entregas"
+                            stroke="#ea580c"
+                            strokeWidth={2}
+                            fill="url(#fillEntregas)"
+                          />
 
-          </div>
-
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-2">
-
-            <section className="bg-white border border-gray-200 rounded-lg p-4 mt-2">
-
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <h3 className="font-bold text-gray-800">
-                    Evolução das entregas
-                  </h3>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Entregas recebidas nos últimos 30 dias
-                  </p>
-                </div>
-              </div>
-
-              <div className="h-72">
-
-                {entregasDia && entregasDia.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={entregasDia}>
-
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        vertical={false}
-                        stroke="#e5e7eb"
-                      />
-
-                      <XAxis
-                        dataKey="dia"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: "#6b7280", fontSize: 11 }}
-                      />
-
-                      <YAxis
-                        allowDecimals={false}
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fill: "#6b7280", fontSize: 12 }}
-                      />
-
-                      <Tooltip />
-
-                      <Line
-                        type="monotone"
-                        dataKey="quantidade"
-                        name="Entregas"
-                        stroke="#1e3a8a"
-                        strokeWidth={2}
-                        dot={{ r: 3 }}
-                      />
-
-                    </LineChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-center text-gray-400">
-                    <p className="text-sm">
-                      Nenhuma entrega encontrada nos últimos 30 dias.
-                    </p>
-                  </div>
-                )}
-
-              </div>
-
-            </section>
-
-            <section className="bg-white border border-gray-200 rounded-lg p-4 mt-2">
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-
-                <div>
-                  <h3 className="font-bold text-gray-800">
-                    Últimas 10 movimentações
-                  </h3>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Acompanhe as últimas atividades do condomínio
-                  </p>
-                </div>
-
-                <span className="text-xs text-gray-500 flex items-center gap-1">
-                  <CalendarDays size={14} />
-                  {new Date().toLocaleDateString("pt-BR")}
-                </span>
-
-              </div>
-
-              {movimentacoes && movimentacoes.length > 0 ? (
-                <ul className="flex flex-col gap-2 max-h-96 overflow-y-auto pr-1">
-
-                  {movimentacoes.map((movimentacao, index) => (
-                    <li
-                      key={`${movimentacao.chegada}-${index}`}
-                      className="bg-gray-50 border border-gray-300 rounded-lg p-2 text-blue-950 font-semibold text-xs flex items-center justify-between"
-                    >
-
-                      <div className="flex items-center justify-between w-full gap-2">
-
-                        <div className="flex flex-col gap-0.5">
-                          <p className="font-bold text-xs">
-                            {movimentacao.nome || ""}
-                          </p>
-
-                          <span>
-                            {movimentacao.apartamento && movimentacao.bloco
-                              ? `Apartamento: ${movimentacao.apartamento}, Bloco: ${movimentacao.bloco}`
-                              : ""}
-                          </span>
-                        </div>
-
-                        <div className="flex flex-col gap-0.5 text-right">
-                          <p className="font-bold text-xs">
-                            {movimentacao.plataforma ?? "Não informado"}
-                          </p>
-
-                          <span>
-                            {movimentacao.chegada
-                              ? formatarDataHora(movimentacao.chegada)
-                              : "Data não informada"}
-                          </span>
-                        </div>
-
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-center text-gray-400">
+                        <p className="text-sm">
+                          Nenhuma entrega encontrada nos últimos 30 dias.
+                        </p>
                       </div>
+                    )}
 
-                    </li>
-                  ))}
+                  </div>
 
-                </ul>
-              ) : (
-                <div className="h-72 flex items-center justify-center text-center text-gray-400">
-                  <p className="text-sm">
-                    Nenhuma movimentação encontrada.
-                  </p>
+                </section>
+
+                {/* PLATAFORMAS */}
+                <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0 flex flex-col">
+
+                  <div className="mb-5">
+                    <h3 className="font-bold text-gray-800">
+                      Encomendas por plataforma
+                    </h3>
+
+                    <p className="text-xs text-gray-500 mt-1">
+                      Distribuição das encomendas recebidas
+                    </p>
+                  </div>
+
+                  <div className="flex-1 bg-white rounded-md p-2 flex flex-col">
+
+                    {dadosPizza.length > 0 ? (
+                      <>
+                        <div className="h-60">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+
+                              <Pie
+                                data={dadosPizza}
+                                dataKey="quantidade"
+                                nameKey="plataforma"
+                                outerRadius="95%"
+                                stroke="none"
+                              >
+                                <LabelList
+                                  dataKey="plataforma"
+                                  fill="#fff"
+                                  stroke="none"
+                                  fontSize={12}
+                                />
+                              </Pie>
+
+                              <Tooltip
+                                contentStyle={{
+                                  borderRadius: 8,
+                                  border: "1px solid #e5e7eb",
+                                  fontSize: 12
+                                }}
+                              />
+
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </div>
+
+                        <div className="flex flex-col items-center gap-1 text-sm text-center mt-2">
+                          <p className="flex items-center gap-2 font-medium text-gray-800">
+                            {lider.plataforma} lidera com {Math.round((lider.quantidade / totalEncomendas) * 100)}%
+                            <TrendingUp size={16} />
+                          </p>
+
+                          <p className="text-gray-500">
+                            Total de encomendas: {totalEncomendas}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="h-72 flex items-center justify-center text-center text-gray-400">
+                        <p className="text-sm">
+                          Nenhuma plataforma encontrada.
+                        </p>
+                      </div>
+                    )}
+
+                  </div>
+
+                </section>
+
+              </div>
+
+              {/* MOVIMENTAÇÕES */}
+              <div className="grid grid-cols-1 gap-4">
+
+                <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0">
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+
+                    <div>
+                      <h3 className="font-bold text-gray-800">
+                        Últimas 10 movimentações
+                      </h3>
+
+                      <p className="text-xs text-gray-500 mt-1">
+                        Acompanhe as últimas atividades do condomínio
+                      </p>
+                    </div>
+
+                    <span className="text-xs text-gray-500 flex items-center gap-1">
+                      <CalendarDays size={14} />
+                      {new Date().toLocaleDateString("pt-BR")}
+                    </span>
+
+                  </div>
+
+                  {movimentacoes && movimentacoes.length > 0 ? (
+                    <ItemGroup className="gap-0 h-72 overflow-y-auto bg-white rounded-md px-2 no-scrollbar">
+
+                      {movimentacoes.map((movimentacao, index) => (
+                        <Item
+                          key={`${movimentacao.chegada}-${index}`}
+                          role="listitem"
+                          size="sm"
+                          className="shrink-0 rounded-none border-b-gray-200 last:border-b-transparent"
+                        >
+
+                          <ItemMedia >
+                            <User2Icon size={12}></User2Icon>
+                          </ItemMedia>
+
+                          <ItemContent className="min-w-0">
+                            <ItemTitle className="text-blue-950 font-bold">
+                              {movimentacao.nome || "Não informado"}
+                            </ItemTitle>
+
+                            <ItemDescription className="text-xs text-gray-500">
+                              {movimentacao.apartamento && movimentacao.bloco
+                                ? `Bloco ${movimentacao.bloco} · Apto ${movimentacao.apartamento}`
+                                : "Unidade não informada"}
+                            </ItemDescription>
+                          </ItemContent>
+
+                          <ItemActions className="flex-col items-end gap-1">
+                            <span className="rounded-full border border-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700">
+                              {movimentacao.plataforma ?? "Não informado"}
+                            </span>
+
+                            <span className="text-xs text-gray-500">
+                              {movimentacao.chegada
+                                ? formatarDataHora(movimentacao.chegada)
+                                : "Data não informada"}
+                            </span>
+                          </ItemActions>
+
+                        </Item>
+                      ))}
+
+                    </ItemGroup>
+                  ) : (
+                    <div className="h-72 flex items-center justify-center text-center text-gray-400">
+                      <p className="text-sm">
+                        Nenhuma movimentação encontrada.
+                      </p>
+                    </div>
+                  )}
+
+                </section>
+
+              </div>
+
+            </div>
+
+            <div className="col-span-12 xl:col-span-4 flex flex-col gap-4 min-w-0">
+
+              <section className="background-card border border-gray-200 rounded-lg p-4">
+                <div className="h-72">
+                  <img
+                    src={dashboardHome}
+                    alt="imagem dashboard"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
-              )}
+              </section>
 
-            </section>
+              <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0 flex-1 flex flex-col">
+
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <h3 className="font-bold text-gray-800">
+                      Entregas paradas há mais tempo
+                    </h3>
+
+                    <p className="text-xs text-gray-500 mt-1">
+                      Top 10 mais antigas aguardando retirada
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative flex-1 min-h-72">
+
+                  <div className="absolute inset-0 overflow-y-auto pr-2 bg-white p-3 rounded-md no-scrollbar">
+
+                    {entregaParadasHaMaisTempo && entregaParadasHaMaisTempo.length > 0 ? (
+                      <ItemGroup className="gap-0">
+
+                        {entregaParadasHaMaisTempo.map((entrega, index) => (
+                          <Item
+                            key={`${entrega.nome}-${entrega.chegada}-${index}`}
+                            role="listitem"
+                            size="sm"
+                            className="rounded-none border-b-gray-200 px-0 last:border-b-transparent"
+                          >
+
+                            <ItemMedia className="w-5 text-sm font-bold text-gray-400">
+                              {index + 1}
+                            </ItemMedia>
+
+                            <ItemContent className="min-w-0">
+                              <ItemTitle className="text-blue-950 font-bold">
+                                {entrega.nome}
+                              </ItemTitle>
+
+                              <ItemDescription className="text-xs text-gray-500">
+                                {entrega.bloco} · Apto {entrega.apartamento}
+                              </ItemDescription>
+                            </ItemContent>
+
+                            <ItemActions>
+                              <span className={`rounded-full px-2 py-1 text-xs font-bold ${corAtraso(entrega.dias_passados)}`}>
+                                {entrega.dias_passados} {Number(entrega.dias_passados) === 1 ? "dia" : "dias"}
+                              </span>
+                            </ItemActions>
+
+                          </Item>
+                        ))}
+
+                      </ItemGroup>
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-center text-gray-400">
+                        <p className="text-sm">
+                          Nenhuma entrega encontrada.
+                        </p>
+                      </div>
+                    )}
+
+                  </div>
+
+                </div>
+
+              </section>
+
+            </div>
 
           </div>
 
         </SessaoMenu>
 
       </div>
+
     </main>
   )
 }
