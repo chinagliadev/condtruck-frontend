@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { BoxIcon, PackageCheck, Pencil, X } from "lucide-react"
+import { BoxIcon, ImageOff, PackageCheck, Pencil, X } from "lucide-react"
 import Header from "../components/Header"
 import Menu from "../components/Menu"
 import SessaoMenu from "../components/SessaoMenu"
@@ -7,20 +7,32 @@ import Tabela from "../components/Tabela"
 import { useNavigate } from "react-router"
 import { buscarEntregas, retirarEntrega } from "../service/EntregaService"
 import { formatarDataHora } from "../utils/MaskUtil"
+import { hojeIso } from "../utils/DataUtil"
 import StatusBadge from "../components/StatusBadge"
 import ModalRetiradaEntrega from "./form/ModalRetiradaEntrega"
 import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
 
+// função (e não constante) pra "hoje" ser calculado na hora, não no load do módulo
+const filtrosIniciais = () => ({
+  pesquisa: "",
+  bloco: "",
+  apartamento: "",
+  status: "",
+  dataInicio: hojeIso(),
+  dataFim: hojeIso(),
+})
+
 export default function Entrega() {
+  const [entregas, setEntregas] = useState([])
+  const [modalRetirada, setModalRetirada] = useState(false)
+  const [entregaSelecionada, setEntregaSelecionada] = useState(null)
+  const [filtros, setFiltros] = useState(filtrosIniciais)
+  const [fotoAberta, setFotoAberta] = useState(null)
+  const [pagina, setPagina] = useState(0)
+  const [totalPaginas, setTotalPaginas] = useState(0)
 
-  const [entregas, setEntregas] = useState([]);
-  const [modalRetirada, setModalRetirada] = useState(false);
-  const [entregaSelecionada, setEntregaSelecionada] = useState(null);
-  const [filtros, setFiltros] = useState({ pesquisa: "", bloco: "", apartamento: "" });
-  const [fotoAberta, setFotoAberta] = useState(null);
-
-  const navigate = useNavigate();
+  const navigate = useNavigate()
 
   const colunas = [
     {
@@ -36,20 +48,25 @@ export default function Entrega() {
             >
               <img
                 src={entrega.fotoUrl}
-                alt="Foto da entrega"
+                alt="Foto "
                 className="w-12 h-12 object-cover rounded-md border border-gray-200 hover:opacity-80 transition-opacity cursor-pointer"
               />
             </button>
           ) : (
-            <span className="text-gray-400 text-sm">Não possui foto</span>
+            <div
+              className="w-7 h-7 flex items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 text-gray-400"
+              title="Não possui foto"
+            >
+              <ImageOff size={20} />
+            </div>
           )}
         </div>
-      )
+      ),
     },
     {
       titulo: "Destinatário",
       chave: "destinatario",
-      render: (entrega) => <span className="font-bold">{entrega.destinatario}</span>
+      render: (entrega) => <span className="font-bold">{entrega.destinatario}</span>,
     },
     { titulo: "Plataforma", chave: "plataforma" },
     { titulo: "Descrição", chave: "descricao" },
@@ -59,28 +76,29 @@ export default function Entrega() {
     {
       titulo: "Status",
       chave: "status",
-      render: (entrega) => <StatusBadge status={entrega.status} />
+      render: (entrega) => <StatusBadge status={entrega.status} />,
     },
     { titulo: "Retirado por", chave: "retiradaPor" },
   ]
 
-  const fetchData = async (filtroAtuais = filtros) => {
+  const fetchData = async () => {
     try {
-      const data = await buscarEntregas(filtroAtuais);
+      const data = await buscarEntregas({ ...filtros, page: pagina })
       const entregasFormatadas = (data?.content ?? []).map((entrega) => ({
         ...entrega,
         recebidoEm: formatarDataHora(entrega.recebidoEm),
         dataRetirada: formatarDataHora(entrega.dataRetirada),
-      }));
-      setEntregas(entregasFormatadas);
+      }))
+      setEntregas(entregasFormatadas)
+      setTotalPaginas(data?.totalPages ?? 0)
     } catch (error) {
       notificacaoToast("Ops houve um erro ao consultar as entregas", FEEDBACK_CODE.ERROR)
     }
   }
 
   useEffect(() => {
-    fetchData();
-  }, [])
+    fetchData()
+  }, [filtros, pagina])
 
   useEffect(() => {
     const fecharComEsc = (e) => {
@@ -91,18 +109,18 @@ export default function Entrega() {
   }, [])
 
   const handleRetiradaEntrega = async (moradorId) => {
-    if (!entregaSelecionada?.id || entregaSelecionada.id <= 0) return;
+    if (!entregaSelecionada?.id || entregaSelecionada.id <= 0) return
 
     try {
-      await retirarEntrega(entregaSelecionada.id, moradorId);
+      await retirarEntrega(entregaSelecionada.id, moradorId)
 
-      notificacaoToast("Retirada realizada com sucesso", FEEDBACK_CODE.SUCCESS);
-      fecharModal();
-      await fetchData();
+      notificacaoToast("Retirada realizada com sucesso", FEEDBACK_CODE.SUCCESS)
+      fecharModal()
+      await fetchData()
     } catch (error) {
-      notificacaoToast("Ops houve um erro ao registrar a retirada da entrega", FEEDBACK_CODE.ERROR);
+      notificacaoToast("Ops houve um erro ao registrar a retirada da entrega", FEEDBACK_CODE.ERROR)
     }
-  };
+  }
 
   const abrirModal = (entrega) => {
     setEntregaSelecionada(entrega)
@@ -115,9 +133,9 @@ export default function Entrega() {
   }
 
   const handleBuscar = (novosFiltros) => {
-    setFiltros(novosFiltros);
-    fetchData(novosFiltros);
-  };
+    setFiltros(novosFiltros)
+    setPagina(0) // volta pra primeira página sempre que o filtro muda
+  }
 
   return (
     <main className="bg-gray-100 min-h-screen">
@@ -126,20 +144,28 @@ export default function Entrega() {
       <div className="grid grid-cols-12 gap-4 py-4 px-4 md:px-14">
         <Menu />
 
-        <SessaoMenu titulo="Entrega" textoButton="Entrega" icon={BoxIcon} rotaCadastro="/entrega/cadastro">
+        <SessaoMenu
+          titulo="Entrega"
+          textoButton="Entrega"
+          icon={BoxIcon}
+          rotaCadastro="/entrega/cadastro"
+        >
           <Tabela
             colunas={colunas}
             itens={entregas}
             isFilter
+            extras={["status", "periodo"]}
             onBuscar={handleBuscar}
+            paginaAtual={pagina}
+            totalPaginas={totalPaginas}
+            aoMudarPagina={setPagina}
             acoes={(entrega) =>
               entrega.status === "Aguardando" && (
                 <div className="flex items-center gap-2">
-
                   <button
                     type="button"
-                    aria-label="Registrar retirada"
-                    className="bg-blue-950 text-white p-2  rounded-md cursor-pointer hover:bg-blue-800 transition-colors"
+                    aria-label="Editar entrega"
+                    className="bg-blue-950 text-white p-2 rounded-md cursor-pointer hover:bg-blue-800 transition-colors"
                     onClick={() => navigate(`/entrega/cadastro/${entrega.id}`)}
                     title="Editar Entrega"
                   >
@@ -149,20 +175,18 @@ export default function Entrega() {
                   <button
                     type="button"
                     aria-label="Registrar retirada"
-                    className="flex items-center gap-1 bg-green-600 text-white text-sm p-2  rounded-md cursor-pointer hover:bg-green-700 transition-colors"
-                    onClick={() => (setModalRetirada(true), setEntregaSelecionada(entrega))}
-                    title="Retirarada"
+                    className="flex items-center gap-1 bg-green-600 text-white text-sm p-2 rounded-md cursor-pointer hover:bg-green-700 transition-colors"
+                    onClick={() => abrirModal(entrega)}
+                    title="Retirada"
                   >
                     <PackageCheck size={16} />
                   </button>
-
                 </div>
               )
             }
           />
         </SessaoMenu>
       </div>
-
 
       <ModalRetiradaEntrega
         open={modalRetirada}

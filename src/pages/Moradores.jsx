@@ -1,10 +1,9 @@
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
 import { Pencil, Trash, Truck, UserGroup } from "lucide-react"
 import Header from "../components/Header"
 import Menu from "../components/Menu"
 import SessaoMenu from "../components/SessaoMenu"
 import Tabela from "../components/Tabela"
-import { useEffect } from "react"
 import { buscarMorador, remover } from "../service/MoradorService"
 import { useNavigate } from "react-router"
 import ModalRemover from "../components/ModalRemover"
@@ -30,12 +29,14 @@ export default function Moradores() {
   const [modalExcluir, setModalExcluir] = useState(false);
   const [moradorSelecionado, setMoradorSelecionado] = useState(null);
   const [filtros, setFiltros] = useState({ pesquisa: "", bloco: "", apartamento: "" });
+  const [pagina, setPagina] = useState(0);
+  const [totalPaginas, setTotalPaginas] = useState(0);
 
   const navigate = useNavigate();
 
-  const fetchData = async (filtrosAtuais = filtros) => {
+  const fetchData = async () => {
     try {
-      const data = await buscarMorador(filtrosAtuais);
+      const data = await buscarMorador({ ...filtros, page: pagina });
       const moradoresFormatados = data.content.map((morador) => ({
         ...morador,
         cpf: mascaraCPFCensurado(morador.cpf),
@@ -46,6 +47,7 @@ export default function Moradores() {
       }));
 
       setMoradores(moradoresFormatados);
+      setTotalPaginas(data.totalPages);
     } catch (error) {
       notificacaoToast("Ops houve um erro ao consultar os moradores", FEEDBACK_CODE.ERROR);
     }
@@ -53,11 +55,11 @@ export default function Moradores() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [filtros, pagina]);
 
   const handleBuscar = (novosFiltros) => {
     setFiltros(novosFiltros);
-    fetchData(novosFiltros);
+    setPagina(0); // volta pra primeira página sempre que o filtro muda
   };
 
   const handleExcluir = async () => {
@@ -94,6 +96,9 @@ export default function Moradores() {
             itens={moradores}
             isFilter
             onBuscar={handleBuscar}
+            paginaAtual={pagina}
+            totalPaginas={totalPaginas}
+            aoMudarPagina={setPagina}
             acoes={(morador) => (
               <div className="flex items-center gap-2">
                 <button

@@ -167,15 +167,11 @@ export default function Home() {
 
         <Menu />
 
-        <SessaoMenu titulo="" icon={HomeIcon} temBackgorund={false}>
+        <SessaoMenu titulo="Dashboard" icon={HomeIcon} temBackgorund={false}>
 
-          {/* GRID 8 / 4 */}
           <div className="grid grid-cols-12 gap-4 mt-3">
 
-            {/* ======================= ESQUERDA (8/12) ======================= */}
             <div className="col-span-12 xl:col-span-8 flex flex-col gap-4 min-w-0">
-
-              {/* CARDS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
                 <Card

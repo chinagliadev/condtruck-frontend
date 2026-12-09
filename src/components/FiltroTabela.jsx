@@ -1,16 +1,45 @@
 import React, { useEffect, useState } from "react"
-import { Search } from "lucide-react"
+import { Search, X } from "lucide-react"
 import { buscarBloco } from "../service/MoradorService"
+import FiltroPeriodo from "./FiltroPeriodo"
+import { hojeIso } from "../utils/DataUtil"
 
-export default function FiltroTabela({ onBuscar }) {
-  const [pesquisa, setPesquisa] = useState("")
-  const [bloco, setBloco] = useState("")
-  const [apartamento, setApartamento] = useState("")
+// função (e não constante) pra "hoje" ser calculado na hora, não no load do módulo
+const filtrosIniciais = () => ({
+  pesquisa: "",
+  bloco: "",
+  apartamento: "",
+  status: "",
+  dataInicio: hojeIso(),
+  dataFim: hojeIso(),
+})
+
+// value = nome exato do enum StatusEntrega no backend
+const OPCOES_STATUS = [
+  { value: "AGUARDANDO_RETIRADA", label: "Aguardando" },
+  { value: "ENTREGUE", label: "Entregue" },
+  { value: "DEVOLVIDO", label: "Devolvido" },
+  { value: "RECEBIDO", label: "Recebido" },
+]
+
+export default function FiltroTabela({ onBuscar, extras = [] }) {
+  const [filtros, setFiltros] = useState(filtrosIniciais)
   const [blocos, setBlocos] = useState([])
 
-  function pesquisarMorador(e) {
+  function handleChange(e) {
+    const { name, value } = e.target
+    setFiltros((prev) => ({ ...prev, [name]: value }))
+  }
+
+  function pesquisar(e) {
     e.preventDefault()
-    onBuscar?.({ pesquisa, bloco, apartamento })
+    onBuscar?.(filtros)
+  }
+
+  function limpar() {
+    const iniciais = filtrosIniciais()
+    setFiltros(iniciais)
+    onBuscar?.(iniciais)
   }
 
   useEffect(() => {
@@ -27,25 +56,28 @@ export default function FiltroTabela({ onBuscar }) {
   }, [])
 
   const campo =
-    "border border-gray-300 p-1 rounded-md focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
+    "w-full border border-gray-300 p-2 lg:p-1 rounded-md focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
 
   return (
-    <form onSubmit={pesquisarMorador} className="mt-5 flex flex-wrap items-center gap-3">
+    <form
+      onSubmit={pesquisar}
+      className="mt-5 grid grid-cols-1 gap-3 bg-white p-3 rounded-sm sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center"
+    >
       <input
-        id="input-pesquisa"
+        name="pesquisa"
         type="text"
-        value={pesquisa}
-        onChange={(e) => setPesquisa(e.target.value)}
-        className={`${campo} min-w-55 flex-1`}
+        value={filtros.pesquisa}
+        onChange={handleChange}
+        className={`${campo} sm:col-span-2 lg:flex-1 lg:min-w-60`}
         placeholder="Pesquisar por nome ou CPF"
         autoComplete="off"
       />
 
       <select
-        id="select-bloco"
-        value={bloco}
-        onChange={(e) => setBloco(e.target.value)}
-        className={`${campo} w-44`}
+        name="bloco"
+        value={filtros.bloco}
+        onChange={handleChange}
+        className={`${campo} lg:w-44`}
       >
         <option value="">Todos os blocos</option>
         {blocos.map((b) => (
@@ -54,21 +86,54 @@ export default function FiltroTabela({ onBuscar }) {
       </select>
 
       <input
-        id="input-apartamento"
+        name="apartamento"
         type="text"
-        value={apartamento}
-        onChange={(e) => setApartamento(e.target.value)}
-        className={`${campo} w-32`}
+        value={filtros.apartamento}
+        onChange={handleChange}
+        className={`${campo} lg:w-32`}
         placeholder="Apto"
         autoComplete="off"
       />
 
+      {/* Filtros específicos de tela */}
+      {extras.includes("periodo") && (
+        <FiltroPeriodo
+          dataInicio={filtros.dataInicio}
+          dataFim={filtros.dataFim}
+          onChange={(periodo) => setFiltros((prev) => ({ ...prev, ...periodo }))}
+          className="sm:col-span-2 lg:w-60"
+        />
+      )}
+
+      {extras.includes("status") && (
+        <select
+          name="status"
+          value={filtros.status}
+          onChange={handleChange}
+          className={`${campo} lg:w-44`}
+        >
+          <option value="">Todos os status</option>
+          {OPCOES_STATUS.map((s) => (
+            <option key={s.value} value={s.value}>{s.label}</option>
+          ))}
+        </select>
+      )}
+
       <button
         type="submit"
-        className="flex cursor-pointer items-center gap-2 rounded-md bg-blue-950 py-1 px-3 font-medium text-white transition-colors hover:bg-blue-800"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-950 py-2 px-3 font-medium text-white transition-colors hover:bg-blue-800 sm:col-span-2 lg:w-auto lg:py-1"
       >
         <Search size={18} />
         Buscar
+      </button>
+
+      <button
+        type="button"
+        onClick={limpar}
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-gray-300 py-2 px-3 text-gray-700 transition-colors hover:bg-gray-100 sm:col-span-2 lg:w-auto lg:py-1"
+      >
+        <X size={18} />
+        Limpar
       </button>
     </form>
   )

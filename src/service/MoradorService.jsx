@@ -4,17 +4,17 @@ import api from "./ApiAxios"
  * Busca moradores de forma paginada, com filtros opcionais.
  * Aceita dois formatos de entrada:
  * - string: usada como termo de pesquisa (ex.: combobox do EntregaForm);
- * - objeto: filtros combinados (ex.: FiltroTabela da tela de Moradores).
+ * - objeto: filtros combinados + página (ex.: FiltroTabela da tela de Moradores).
  *
  * Valores vazios são omitidos da URL.
  *
- * @param {string | { pesquisa?: string, bloco?: string, apartamento?: string }} [filtros]
- *        Termo de pesquisa ou objeto de filtros.
- * @returns {Promise<{ content: Object[] }>} Página de moradores (campos de paginação do Spring incluídos).
+ * @param {string | { pesquisa?: string, bloco?: string, apartamento?: string, page?: number }} [filtros]
+ *        Termo de pesquisa ou objeto de filtros. `page` é 0-indexed, igual o Spring.
+ * @returns {Promise<{ content: Object[], totalPages: number }>} Página de moradores (campos de paginação do Spring incluídos).
  * @throws {import("axios").AxiosError} Se a requisição falhar.
  */
 export async function buscarMorador(filtros) {
-  const { pesquisa, bloco, apartamento } =
+  const { pesquisa, bloco, apartamento, page } =
     typeof filtros === "string" ? { pesquisa: filtros } : filtros ?? {};
 
   const response = await api.get("/morador", {
@@ -22,6 +22,7 @@ export async function buscarMorador(filtros) {
       termo: pesquisa || undefined,
       bloco: bloco || undefined,
       apartamento: apartamento || undefined,
+      page: page ?? 0,
     },
   });
 
