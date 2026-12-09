@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react"
 import { Search, X } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { buscarBloco } from "../service/MoradorService"
 import FiltroPeriodo from "./FiltroPeriodo"
 import { hojeIso } from "../utils/DataUtil"
 
-// função (e não constante) pra "hoje" ser calculado na hora, não no load do módulo
 const filtrosIniciais = () => ({
   pesquisa: "",
   bloco: "",
@@ -14,16 +14,17 @@ const filtrosIniciais = () => ({
   dataFim: hojeIso(),
 })
 
-// value = nome exato do enum StatusEntrega no backend
 const OPCOES_STATUS = [
   { value: "AGUARDANDO_RETIRADA", label: "Aguardando" },
   { value: "ENTREGUE", label: "Entregue" },
-  { value: "DEVOLVIDO", label: "Devolvido" },
-  { value: "RECEBIDO", label: "Recebido" },
 ]
 
-export default function FiltroTabela({ onBuscar, extras = [] }) {
-  const [filtros, setFiltros] = useState(filtrosIniciais)
+export const CAMPO =
+  "h-9 w-full rounded-md border border-gray-300 bg-white px-2 " +
+  "focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
+
+export default function FiltroTabela({ onBuscar, extras = [], valoresIniciais }) {
+  const [filtros, setFiltros] = useState(() => valoresIniciais ?? filtrosIniciais())
   const [blocos, setBlocos] = useState([])
 
   function handleChange(e) {
@@ -33,7 +34,17 @@ export default function FiltroTabela({ onBuscar, extras = [] }) {
 
   function pesquisar(e) {
     e.preventDefault()
-    onBuscar?.(filtros)
+
+    const hoje = hojeIso()
+    const periodoPadrao = filtros.dataInicio === hoje && filtros.dataFim === hoje
+    const buscandoPorNome = filtros.pesquisa.trim() !== ""
+
+    const enviados =
+      buscandoPorNome && periodoPadrao
+        ? { ...filtros, dataInicio: "", dataFim: "" }
+        : filtros
+
+    onBuscar?.(enviados)
   }
 
   function limpar() {
@@ -55,20 +66,17 @@ export default function FiltroTabela({ onBuscar, extras = [] }) {
     carregarBloco()
   }, [])
 
-  const campo =
-    "w-full border border-gray-300 p-2 lg:p-1 rounded-md focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
-
   return (
     <form
       onSubmit={pesquisar}
-      className="mt-5 grid grid-cols-1 gap-3 bg-white p-3 rounded-sm sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center"
+      className="mt-5 grid grid-cols-1 gap-3 rounded-sm bg-white p-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center"
     >
       <input
         name="pesquisa"
         type="text"
         value={filtros.pesquisa}
         onChange={handleChange}
-        className={`${campo} sm:col-span-2 lg:flex-1 lg:min-w-60`}
+        className={`${CAMPO} sm:col-span-2 lg:min-w-60 lg:flex-1`}
         placeholder="Pesquisar por nome ou CPF"
         autoComplete="off"
       />
@@ -77,11 +85,13 @@ export default function FiltroTabela({ onBuscar, extras = [] }) {
         name="bloco"
         value={filtros.bloco}
         onChange={handleChange}
-        className={`${campo} lg:w-44`}
+        className={`${CAMPO} lg:w-44`}
       >
         <option value="">Todos os blocos</option>
         {blocos.map((b) => (
-          <option key={b.bloco} value={b.bloco}>{b.bloco}</option>
+          <option key={b.bloco} value={b.bloco}>
+            {b.bloco}
+          </option>
         ))}
       </select>
 
@@ -90,18 +100,17 @@ export default function FiltroTabela({ onBuscar, extras = [] }) {
         type="text"
         value={filtros.apartamento}
         onChange={handleChange}
-        className={`${campo} lg:w-32`}
+        className={`${CAMPO} lg:w-32`}
         placeholder="Apto"
         autoComplete="off"
       />
 
-      {/* Filtros específicos de tela */}
       {extras.includes("periodo") && (
         <FiltroPeriodo
           dataInicio={filtros.dataInicio}
           dataFim={filtros.dataFim}
           onChange={(periodo) => setFiltros((prev) => ({ ...prev, ...periodo }))}
-          className="sm:col-span-2 lg:w-60"
+          className={`${CAMPO} sm:col-span-2 lg:w-60`}
         />
       )}
 
@@ -110,31 +119,34 @@ export default function FiltroTabela({ onBuscar, extras = [] }) {
           name="status"
           value={filtros.status}
           onChange={handleChange}
-          className={`${campo} lg:w-44`}
+          className={`${CAMPO} lg:w-44`}
         >
           <option value="">Todos os status</option>
           {OPCOES_STATUS.map((s) => (
-            <option key={s.value} value={s.value}>{s.label}</option>
+            <option key={s.value} value={s.value}>
+              {s.label}
+            </option>
           ))}
         </select>
       )}
 
-      <button
+      <Button
         type="submit"
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-blue-950 py-2 px-3 font-medium text-white transition-colors hover:bg-blue-800 sm:col-span-2 lg:w-auto lg:py-1"
+        className="h-9 w-full cursor-pointer gap-2 bg-blue-950 text-white hover:bg-blue-800 sm:col-span-2 lg:w-auto"
       >
         <Search size={18} />
         Buscar
-      </button>
+      </Button>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={limpar}
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-gray-300 py-2 px-3 text-gray-700 transition-colors hover:bg-gray-100 sm:col-span-2 lg:w-auto lg:py-1"
+        className="h-9 w-full cursor-pointer gap-2 border-gray-300 text-gray-700 hover:bg-gray-100 sm:col-span-2 lg:w-auto"
       >
         <X size={18} />
         Limpar
-      </button>
+      </Button>
     </form>
   )
 }
