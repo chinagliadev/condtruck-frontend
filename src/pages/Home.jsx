@@ -167,12 +167,12 @@ export default function Home() {
 
         <Menu />
 
-        <SessaoMenu titulo="Dashboard" icon={HomeIcon} temBackgorund={false}>
+        <SessaoMenu titulo="Home" icon={HomeIcon} temBackgorund={false}>
 
           <div className="grid grid-cols-12 gap-4 mt-3">
 
             <div className="col-span-12 xl:col-span-8 flex flex-col gap-4 min-w-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 gap-4">
 
                 <Card
                   titulo="Pendentes agora"
@@ -212,10 +212,8 @@ export default function Home() {
 
               </div>
 
-              {/* EVOLUÇÃO + PLATAFORMAS */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-                {/* EVOLUÇÃO DAS ENTREGAS */}
                 <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0 flex flex-col">
 
                   <div className="flex items-center justify-between mb-5">
@@ -296,7 +294,6 @@ export default function Home() {
 
                 </section>
 
-                {/* PLATAFORMAS */}
                 <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0 flex flex-col">
 
                   <div className="mb-5">
@@ -369,7 +366,6 @@ export default function Home() {
 
               </div>
 
-              {/* MOVIMENTAÇÕES */}
               <div className="grid grid-cols-1 gap-4">
 
                 <section className="background-card border border-gray-200 rounded-lg p-4 min-w-0">
@@ -393,6 +389,7 @@ export default function Home() {
 
                   </div>
 
+
                   {movimentacoes && movimentacoes.length > 0 ? (
                     <ItemGroup className="gap-0 h-72 overflow-y-auto bg-white rounded-md px-2 no-scrollbar">
 
@@ -401,31 +398,27 @@ export default function Home() {
                           key={`${movimentacao.chegada}-${index}`}
                           role="listitem"
                           size="sm"
-                          className="shrink-0 rounded-none border-b-gray-200 last:border-b-transparent"
+                          className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 shrink-0 rounded-none border-b border-gray-200 last:border-b-transparent py-3"
                         >
 
-                          <ItemMedia >
-                            <User2Icon size={12}></User2Icon>
-                          </ItemMedia>
-
-                          <ItemContent className="min-w-0">
-                            <ItemTitle className="text-blue-950 font-bold">
+                          <ItemContent className="w-full min-w-0 gap-1">
+                            <ItemTitle className="text-blue-950 font-bold text-sm sm:text-base leading-snug wrap-break-words">
                               {movimentacao.nome || "Não informado"}
                             </ItemTitle>
 
-                            <ItemDescription className="text-xs text-gray-500">
+                            <ItemDescription className="text-xs text-gray-500 leading-relaxed">
                               {movimentacao.apartamento && movimentacao.bloco
                                 ? `Bloco ${movimentacao.bloco} · Apto ${movimentacao.apartamento}`
                                 : "Unidade não informada"}
                             </ItemDescription>
                           </ItemContent>
 
-                          <ItemActions className="flex-col items-end gap-1">
-                            <span className="rounded-full border border-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700">
+                          <ItemActions className="w-full sm:w-auto flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2">
+                            <span className="rounded-full border border-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700 whitespace-nowrap">
                               {movimentacao.plataforma ?? "Não informado"}
                             </span>
 
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-gray-500 whitespace-nowrap">
                               {movimentacao.chegada
                                 ? formatarDataHora(movimentacao.chegada)
                                 : "Data não informada"}
@@ -443,6 +436,7 @@ export default function Home() {
                       </p>
                     </div>
                   )}
+
 
                 </section>
 

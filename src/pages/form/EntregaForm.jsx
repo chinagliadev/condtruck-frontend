@@ -207,7 +207,7 @@ export default function EntregaForm() {
               </Link>
             </div>
 
-            <h1 className="text-3xl font-medium">
+            <h1 className="text-lg md:text-3xl font-medium">
               {isEditar ? "Editar entrega" : "Nova entrega"}
             </h1>
           </div>

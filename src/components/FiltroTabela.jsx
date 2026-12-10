@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import { Search, X } from "lucide-react"
+import { Import, Loader2, Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { buscarBloco } from "../service/MoradorService"
 import FiltroPeriodo from "./FiltroPeriodo"
@@ -23,31 +23,63 @@ export const CAMPO =
   "h-9 w-full rounded-md border border-gray-300 bg-white px-2 " +
   "focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
 
-export default function FiltroTabela({ onBuscar, extras = [], valoresIniciais }) {
+const BOTAO_DESABILITADO = "disabled:cursor-not-allowed disabled:opacity-60"
+
+/**
+ * @param {Object} props
+ * @param {(filtros: Object) => void} [props.onBuscar] - Chamada ao buscar ou limpar
+ * @param {(filtros: Object) => Promise<void>} [props.onExportar] - Se passada, exibe o botão "Exportar Excel"
+ * @param {string[]} [props.extras=[]] - Filtros extras ("status", "periodo")
+ * @param {Object} [props.valoresIniciais] - Valores iniciais do formulário
+ * @param {boolean} [props.carregando=false] - true enquanto a página busca os dados; trava Buscar e Limpar
+ */
+export default function FiltroTabela({
+  onBuscar,
+  onExportar,
+  extras = [],
+  valoresIniciais,
+  carregando = false,
+}) {
   const [filtros, setFiltros] = useState(() => valoresIniciais ?? filtrosIniciais())
   const [blocos, setBlocos] = useState([])
+  const [exportando, setExportando] = useState(false)
+
+  const ocupado = carregando || exportando
 
   function handleChange(e) {
     const { name, value } = e.target
     setFiltros((prev) => ({ ...prev, [name]: value }))
   }
 
-  function pesquisar(e) {
-    e.preventDefault()
-
+  function montarFiltros() {
     const hoje = hojeIso()
     const periodoPadrao = filtros.dataInicio === hoje && filtros.dataFim === hoje
     const buscandoPorNome = filtros.pesquisa.trim() !== ""
 
-    const enviados =
-      buscandoPorNome && periodoPadrao
-        ? { ...filtros, dataInicio: "", dataFim: "" }
-        : filtros
+    return buscandoPorNome && periodoPadrao
+      ? { ...filtros, dataInicio: "", dataFim: "" }
+      : filtros
+  }
 
-    onBuscar?.(enviados)
+  function pesquisar(e) {
+    e.preventDefault()
+    if (ocupado) return
+    onBuscar?.(montarFiltros())
+  }
+
+  async function exportar() {
+    if (!onExportar || ocupado) return
+
+    setExportando(true)
+    try {
+      await onExportar(montarFiltros())
+    } finally {
+      setExportando(false)
+    }
   }
 
   function limpar() {
+    if (ocupado) return
     const iniciais = filtrosIniciais()
     setFiltros(iniciais)
     onBuscar?.(iniciais)
@@ -132,21 +164,35 @@ export default function FiltroTabela({ onBuscar, extras = [], valoresIniciais })
 
       <Button
         type="submit"
-        className="h-9 w-full cursor-pointer gap-2 bg-blue-950 text-white hover:bg-blue-800 sm:col-span-2 lg:w-auto"
+        disabled={ocupado}
+        className={`h-9 w-full cursor-pointer gap-2 bg-blue-950 text-white hover:bg-blue-800 sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`}
       >
-        <Search size={18} />
-        Buscar
+        {carregando ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
+        {carregando ? "Buscando..." : "Buscar"}
       </Button>
 
       <Button
         type="button"
         variant="outline"
         onClick={limpar}
-        className="h-9 w-full cursor-pointer gap-2 border-gray-300 text-gray-700 hover:bg-gray-100 sm:col-span-2 lg:w-auto"
+        disabled={ocupado}
+        className={`h-9 w-full cursor-pointer gap-2 border-gray-300 text-gray-700 hover:bg-gray-100 sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`}
       >
         <X size={18} />
         Limpar
       </Button>
+
+      {onExportar && (
+        <Button
+          type="button"
+          onClick={exportar}
+          disabled={ocupado}
+          className={`h-9 w-full cursor-pointer gap-2 bg-green-800 text-white hover:bg-green-700 sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`}
+        >
+          {exportando ? <Loader2 size={18} className="animate-spin" /> : <Import size={18} />}
+          {exportando ? "Exportando..." : "Exportar Excel"}
+        </Button>
+      )}
     </form>
   )
 }

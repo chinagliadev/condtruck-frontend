@@ -15,7 +15,10 @@ import {
  * @param {Object[]} [props.itens=[]]
  * @param {(item: Object) => React.ReactNode} [props.acoes] - Se passada, cria a coluna "Ações"
  * @param {boolean} [props.isFilter=false] - Exibe o filtro acima da tabela
- * @param {(filtros: { pesquisa: string, bloco: string, apartamento: string }) => void} [props.onBuscar] - Chamada ao enviar o filtro
+ * @param {string[]} [props.extras=[]] - Filtros extras do FiltroTabela ("status", "periodo")
+ * @param {(filtros: Object) => void} [props.onBuscar] - Chamada ao enviar o filtro
+ * @param {(filtros: Object) => Promise<void>} [props.onExportar] - Se passada, exibe o botão "Exportar Excel" e chama isso com os filtros atuais
+ * @param {boolean} [props.carregando=false] - true enquanto a página busca os dados; trava os botões do filtro
  * @param {string} [props.mensagemVazio="Nenhum registro encontrado"] - Texto exibido quando não há itens
  * @param {number} [props.paginaAtual=0] - Página atual (0-indexed, igual o Spring)
  * @param {number} [props.totalPaginas=1] - Total de páginas vindo do backend
@@ -28,6 +31,8 @@ export default function Tabela({
   isFilter = false,
   extras = [],
   onBuscar,
+  onExportar,
+  carregando = false,
   mensagemVazio = "Nenhum registro encontrado",
   paginaAtual = 0,
   totalPaginas = 1,
@@ -37,22 +42,29 @@ export default function Tabela({
 
   return (
     <>
-      {isFilter && <FiltroTabela onBuscar={onBuscar} extras={extras} />}
+      {isFilter && (
+        <FiltroTabela
+          onBuscar={onBuscar}
+          onExportar={onExportar}
+          extras={extras}
+          carregando={carregando}
+        />
+      )}
 
-      <div className="mt-4 max-h-125 overflow-y-auto rounded-lg border border-gray-200 bg-white">
-        <table className="w-full text-left border-collapse">
+      <div className="mt-4 max-h-125 overflow-auto rounded-lg border border-gray-200 bg-white">
+        <table className="min-w-max w-full text-left border-collapse">
           <thead className="text-gray-500">
             <tr>
               {colunas.map((coluna) => (
                 <th
                   key={coluna.chave}
-                  className="sticky top-0 z-10 bg-gray-100 px-4 py-3 text-sm font-semibold whitespace-nowrap"
+                  className="sticky top-0 z-10 bg-gray-100 px-2 py-2 md:px-4 md:py-3 text-xs md:text-sm font-semibold whitespace-nowrap"
                 >
                   {coluna.titulo}
                 </th>
               ))}
               {acoes && (
-                <th className="sticky top-0 z-10 bg-gray-100 px-4 py-3 text-sm font-semibold">
+                <th className="sticky top-0 z-10 bg-gray-100 px-2 py-2 md:px-4 md:py-3 text-xs md:text-sm font-semibold whitespace-nowrap">
                   Ações
                 </th>
               )}
@@ -64,7 +76,7 @@ export default function Tabela({
               <tr>
                 <td colSpan={totalColunas} className="px-4 py-10">
                   <div className="flex flex-col items-center gap-3 text-center">
-                    <p className="text-sm text-gray-500">{mensagemVazio}</p>
+                    <p className="text-xs md:text-sm text-gray-500">{mensagemVazio}</p>
                   </div>
                 </td>
               </tr>
@@ -76,12 +88,17 @@ export default function Tabela({
                 className="hover:bg-orange-50 transition-colors duration-200"
               >
                 {colunas.map((coluna) => (
-                  <td key={coluna.chave} className="py-3 px-2 text-gray-700 text-sm">
+                  <td
+                    key={coluna.chave}
+                    className="py-2 px-2 md:py-3 text-gray-700 text-xs md:text-sm"
+                  >
                     {coluna.render ? coluna.render(item) : item[coluna.chave] ?? ""}
                   </td>
                 ))}
 
-                {acoes && <td className="px-4 py-3">{acoes(item)}</td>}
+                {acoes && (
+                  <td className="px-2 py-2 md:px-4 md:py-3">{acoes(item)}</td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -89,7 +106,7 @@ export default function Tabela({
       </div>
 
       {aoMudarPagina && totalPaginas > 1 && (
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex justify-center overflow-x-auto">
           <Pagination>
             <PaginationContent>
               <PaginationItem>

@@ -27,9 +27,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login(credenciais) {
-    await loginService(credenciais);            
-    const dados = await buscarUsuarioLogado();  
-    setUsuario(dados);                         
+    await loginService(credenciais);
+    const dados = await buscarUsuarioLogado();
+    setUsuario(dados);
   }
 
   async function logout() {
@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ usuario, login, logout }}>
+    <AuthContext.Provider value={{ usuario, carregando, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

@@ -5,7 +5,7 @@ import Menu from "../components/Menu"
 import SessaoMenu from "../components/SessaoMenu"
 import Tabela from "../components/Tabela"
 import { useNavigate } from "react-router"
-import { buscarEntregas, retirarEntrega } from "../service/EntregaService"
+import { buscarEntregas, exportarEntregas, retirarEntrega } from "../service/EntregaService"
 import { formatarDataHora } from "../utils/MaskUtil"
 import { hojeIso } from "../utils/DataUtil"
 import StatusBadge from "../components/StatusBadge"
@@ -13,7 +13,6 @@ import ModalRetiradaEntrega from "./form/ModalRetiradaEntrega"
 import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
 
-// função (e não constante) pra "hoje" ser calculado na hora, não no load do módulo
 const filtrosIniciais = () => ({
   pesquisa: "",
   bloco: "",
@@ -23,6 +22,17 @@ const filtrosIniciais = () => ({
   dataFim: hojeIso(),
 })
 
+function baixarArquivo(blob, nomeArquivo) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = nomeArquivo
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
 export default function Entrega() {
   const [entregas, setEntregas] = useState([])
   const [modalRetirada, setModalRetirada] = useState(false)
@@ -31,6 +41,7 @@ export default function Entrega() {
   const [fotoAberta, setFotoAberta] = useState(null)
   const [pagina, setPagina] = useState(0)
   const [totalPaginas, setTotalPaginas] = useState(0)
+  const [carregando, setCarregando] = useState(false)
 
   const navigate = useNavigate()
 
@@ -48,7 +59,7 @@ export default function Entrega() {
             >
               <img
                 src={entrega.fotoUrl}
-                alt="Foto "
+                alt="Foto da entrega"
                 className="w-12 h-12 object-cover rounded-md border border-gray-200 hover:opacity-80 transition-opacity cursor-pointer"
               />
             </button>
@@ -82,6 +93,7 @@ export default function Entrega() {
   ]
 
   const fetchData = async () => {
+    setCarregando(true)
     try {
       const data = await buscarEntregas({ ...filtros, page: pagina })
       const entregasFormatadas = (data?.content ?? []).map((entrega) => ({
@@ -93,6 +105,8 @@ export default function Entrega() {
       setTotalPaginas(data?.totalPages ?? 0)
     } catch (error) {
       notificacaoToast("Ops houve um erro ao consultar as entregas", FEEDBACK_CODE.ERROR)
+    } finally {
+      setCarregando(false)
     }
   }
 
@@ -134,7 +148,17 @@ export default function Entrega() {
 
   const handleBuscar = (novosFiltros) => {
     setFiltros(novosFiltros)
-    setPagina(0) // volta pra primeira página sempre que o filtro muda
+    setPagina(0)
+  }
+
+  const handleExportar = async (filtrosAtuais) => {
+    try {
+      const blob = await exportarEntregas(filtrosAtuais)
+      baixarArquivo(blob, `entregas_${hojeIso()}.xlsx`)
+      notificacaoToast("Exportação concluída", FEEDBACK_CODE.SUCCESS)
+    } catch (error) {
+      notificacaoToast("Ops houve um erro ao exportar as entregas", FEEDBACK_CODE.ERROR)
+    }
   }
 
   return (
@@ -156,6 +180,8 @@ export default function Entrega() {
             isFilter
             extras={["status", "periodo"]}
             onBuscar={handleBuscar}
+            onExportar={handleExportar}
+            carregando={carregando}
             paginaAtual={pagina}
             totalPaginas={totalPaginas}
             aoMudarPagina={setPagina}
