@@ -52,6 +52,37 @@ export async function buscarEntregas(filtros) {
 }
 
 /**
+ * Exporta as entregas filtradas em um arquivo Excel (.xlsx).
+ * Usa os mesmos filtros da listagem, mas sem paginação: traz tudo que bater com o filtro.
+ *
+ * Valores vazios são omitidos da URL. Sem data informada, o backend
+ * considera o último ano até hoje.
+ *
+ * @param {{ pesquisa?: string, bloco?: string, apartamento?: string, status?: string, dataInicio?: string, dataFim?: string }} [filtros]
+ *        Filtros do FiltroTabela. Datas no formato yyyy-MM-dd.
+ * @returns {Promise<Blob>} Arquivo .xlsx pronto para download.
+ * @throws {import("axios").AxiosError} Se a requisição falhar. O corpo do erro vem como Blob
+ *         (por causa do responseType), então é preciso ler com `.text()` para pegar a mensagem.
+ */
+export async function exportarEntregas(filtros) {
+  const { pesquisa, bloco, apartamento, status, dataInicio, dataFim } = filtros ?? {};
+
+  const response = await api.get("/relatorio", {
+    params: {
+      pesquisa: pesquisa || undefined,
+      bloco: bloco || undefined,
+      apartamento: apartamento || undefined,
+      status: status || undefined,
+      dataInicio: dataInicio || undefined,
+      dataFim: dataFim || undefined,
+    },
+    responseType: "blob",
+  });
+
+  return response.data;
+}
+
+/**
  * Busca uma entrega pelo ID.
  *
  * @param {number|string} id - ID da entrega.

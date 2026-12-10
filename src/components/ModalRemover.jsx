@@ -19,7 +19,7 @@ export default function ModalRemover({
               <Trash size={20} />
             </div>
 
-            <h2 className="text-lg font-bold text-gray-800">
+            <h2 className="text-base md:text-base font-bold text-gray-800">
               Remover Registro
             </h2>
           </div>
@@ -34,7 +34,7 @@ export default function ModalRemover({
         </div>
 
         <div className="py-2 px-5">
-          <p className="text-gray-600 text-md">
+          <p className="text-gray-600 text-xs md:text-base">
             Tem certeza que deseja remover
             {nome && (
               <>
@@ -45,7 +45,7 @@ export default function ModalRemover({
             ?
           </p>
 
-          <p className="text-gray-500 text-md mt-2">
+          <p className="font-bold text-xs md:text-md mt-2 text-red-900">
             Essa ação não poderá ser desfeita.
           </p>
         </div>
@@ -54,7 +54,7 @@ export default function ModalRemover({
           <button
             type="button"
             onClick={onClose}
-            className="px-2 py-2 rounded-md border border-gray-300 text-sm text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+            className=" p-2 rounded-md border border-gray-300 text-xs text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -62,7 +62,7 @@ export default function ModalRemover({
           <button
             type="button"
             onClick={onConfirm}
-            className="py-0 px-2 rounded-md bg-red-800 text-white text-sm hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer"
+            className="p-2 rounded-md bg-red-800 text-white text-xs hover:bg-red-700 transition-colors disabled:opacity-50 cursor-pointer "
           >
             Remover morador
           </button>

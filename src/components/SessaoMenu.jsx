@@ -13,11 +13,11 @@ export default function SessaoMenu({ titulo, textoButton, children, icon: Icon, 
   const isBackground = temBackgorund ? "background-main border" : "";
 
   return (
-    <section className={`col-span-12 md:col-span-9 lg:col-span-10 ${isBackground} rounded-md p-4`}>
+    <section className={`col-span-12 md:col-span-11 lg:col-span-10 ${isBackground} rounded-md p-1 md:p-4 `}>
       <div className="flex items-center justify-between gap-2 bg-white p-3 rounded-sm">
         
         {titulo && (
-          <h1 className="text-xl md:text-sm font-bold flex items-center gap-2">
+          <h1 className="text-sm font-bold flex items-center gap-2">
             {Icon && <Icon size={16} />} {titulo?.toUpperCase()}
           </h1>
         )}

@@ -1,14 +1,17 @@
-
-import React from "react"
+import React, { useState } from "react"
 import { NavLink } from "react-router"
 import {
   HomeIcon,
   BoxIcon,
   UserGroup,
   LogOut,
+  Menu as MenuIcon,
+  X,
 } from "lucide-react"
 
 export default function Menu() {
+  const [isOpen, setIsOpen] = useState(false)
+
   const links = [
     { name: "Home", to: "/home", icon: HomeIcon },
     { name: "Entregas", to: "/entrega", icon: BoxIcon },
@@ -22,9 +25,16 @@ export default function Menu() {
         : "text-gray-500 hover:bg-orange-100 hover:text-orange-600"
     }`
 
+  const mobileLinkStyle = ({ isActive }) =>
+    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+      isActive
+        ? "bg-orange-600 text-white shadow-sm"
+        : "text-gray-600 hover:bg-orange-100 hover:text-orange-600"
+    }`
+
   return (
     <>
-      {/* MENU DESKTOP */}
+      {/* Menu lateral fixo - desktop */}
       <aside className="hidden md:flex justify-center">
         <div className="bg-white shadow-md rounded-full p-2 w-16 h-96 py-4 flex flex-col items-center">
           <ul className="flex flex-col items-center gap-3">
@@ -36,9 +46,7 @@ export default function Menu() {
                   <NavLink
                     to={link.to}
                     title={link.name}
-                    className={(props) =>
-                      `${linkStyle(props)} w-11 h-11`
-                    }
+                    className={(props) => `${linkStyle(props)} w-11 h-11`}
                   >
                     <Icon size={20} />
                   </NavLink>
@@ -57,54 +65,74 @@ export default function Menu() {
         </div>
       </aside>
 
-      {/* MENU MOBILE */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-[env(safe-area-inset-bottom)]">
-        <div className="bg-white/95 backdrop-blur-xl border border-gray-200 shadow-lg rounded-2xl px-2 py-2 mb-3">
-          <ul className="flex items-center justify-around">
-            {links.map((link) => {
-              const Icon = link.icon
+      {/* Botão hambúrguer - mobile */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        aria-label="Abrir menu"
+        className={`md:hidden fixed top-3 right-4 z-50 w-10 h-10 flex items-center justify-center rounded-full bg-white shadow-md border border-gray-200 text-gray-700 transition-opacity ${
+          isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
+        <MenuIcon size={20} />
+      </button>
 
-              return (
-                <li key={link.to} className="flex-1">
-                  <NavLink
-                    to={link.to}
-                    className={({ isActive }) =>
-                      `flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all ${
-                        isActive
-                          ? "text-orange-600"
-                          : "text-gray-400 hover:text-orange-500"
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <Icon
-                          size={22}
-                          strokeWidth={isActive ? 2.5 : 2}
-                        />
-                        <span className="text-[10px] font-medium">
-                          {link.name}
-                        </span>
-                      </>
-                    )}
-                  </NavLink>
-                </li>
-              )
-            })}
+      {/* Overlay escurecido */}
+      <div
+        onClick={() => setIsOpen(false)}
+        className={`md:hidden fixed inset-0 bg-black/40 z-40 transition-opacity duration-300 ${
+          isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      />
 
-            <li className="flex-1">
-              <NavLink
-                to="/login"
-                className="flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-gray-400 hover:text-red-500 transition-all"
-              >
-                <LogOut size={22} />
-                <span className="text-[10px] font-medium">
-                  Sair
-                </span>
-              </NavLink>
-            </li>
-          </ul>
+      {/* Drawer lateral - mobile */}
+      <nav
+        className={`md:hidden fixed top-0 right-0 h-full w-64 max-w-[80%] bg-white shadow-xl z-50 flex flex-col transition-transform duration-300 ease-in-out ${
+          isOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
+          <h2 className="font-bold text-orange-600 text-lg flex items-center gap-1">
+            Condo<span className="text-blue-950">Track</span>
+          </h2>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            aria-label="Fechar menu"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
+          >
+            <X size={20} />
+          </button>
         </div>
+
+        <ul className="flex flex-col gap-1 p-3">
+          {links.map((link) => {
+            const Icon = link.icon
+
+            return (
+              <li key={link.to}>
+                <NavLink
+                  to={link.to}
+                  onClick={() => setIsOpen(false)}
+                  className={mobileLinkStyle}
+                >
+                  <Icon size={18} />
+                  {link.name}
+                </NavLink>
+              </li>
+            )
+          })}
+        </ul>
+
+        <NavLink
+          to="/login"
+          onClick={() => setIsOpen(false)}
+          className="mt-auto flex items-center gap-3 px-4 py-3 m-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-red-100 hover:text-red-600 transition-all"
+        >
+          <LogOut size={18} />
+          Sair
+        </NavLink>
       </nav>
     </>
   )
