@@ -1,9 +1,12 @@
 import React from "react"
+import nechi from "../assets/img/logotipo-nechi-remover-fundo.png"
 
 export default function Logotipo(){
   return(
-    <h1 className="font-bold text-orange-600 text-sm">
-      Condo<span className="text-blue-950">Track</span>
-    </h1>
+    <img
+      src={nechi}
+      alt="Logotipo Nechi"
+      className="h-8 w-auto object-contain"
+    />
   )
 }

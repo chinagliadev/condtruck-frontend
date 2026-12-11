@@ -65,7 +65,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
         {/* Cabeçalho */}
         <div className="flex items-center justify-between py-4 px-5">
           <div className="flex items-center gap-3">
-            <div className="text-green-700">
+            <div className="text-neutral-700">
               <PackageCheck size={20} />
             </div>
 
@@ -119,7 +119,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
                   placeholder="Digite o nome do morador..."
                   autoComplete="off"
                   className={`w-full bg-white text-black pr-8 border p-2 rounded-md ${
-                    erro ? "border-red-400 border-2" : "border-blue-950"
+                    erro ? "border-red-400 border-2" : "border-neutral-300 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200"
                   }`}
                   displayValue={(morador) =>
                     morador
@@ -142,7 +142,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
                   <ComboboxOption
                     key={morador.id}
                     value={morador}
-                    className="group flex items-center gap-2 rounded-md px-3 py-1.5 cursor-pointer data-focus:bg-orange-50"
+                    className="group flex items-center gap-2 rounded-md px-3 py-1.5 cursor-pointer data-focus:bg-neutral-100"
                   >
                     <Check className="invisible size-4 group-data-selected:visible" />
 
@@ -191,7 +191,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
           <button
             type="button"
             onClick={confirmar}
-            className="p-2 rounded-md bg-green-800 text-white text-xs hover:bg-green-700 transition-colors cursor-pointer"
+            className="p-2 rounded-md bg-neutral-900 text-white text-xs hover:bg-neutral-700 transition-colors cursor-pointer"
           >
             Salvar Retirada
           </button>

@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react"
 import Header from "../../components/Header"
 import Logotipo from "../../components/Logotipo"
@@ -38,7 +39,12 @@ const schema = yup
   })
   .required()
 
-const classeInput = (erro) => `border p-2 rounded-md ${erro ? "border-red-400 border-2" : "border-blue-950"}`
+const classeInput = (erro) =>
+  `border py-1 px-2 rounded-md placeholder:text-xs ${
+    erro ? "border-red-400 border-2" : "border-blue-950"
+  }`
+
+const classeLabel = "text-sm text-gray-700 font-semibold"
 
 /**
  * Cria o componente de cadastro e edição de moradores
@@ -102,7 +108,10 @@ export default function MoradoresForm() {
       navigate("/moradores")
     } catch (error) {
       const mensagemApi = error.response?.data?.errors?.[0]
-      notificacaoToast(mensagemApi || "Erro ao salvar o morador", FEEDBACK_CODE.ERROR)
+      notificacaoToast(
+        mensagemApi || "Erro ao salvar o morador",
+        FEEDBACK_CODE.ERROR
+      )
     }
   }
 
@@ -114,7 +123,7 @@ export default function MoradoresForm() {
         <form
           onSubmit={handleSubmit(onSubmitFormMoradores)}
           noValidate
-          className="w-full max-w-lg bg-white border border-gray-300 rounded-md p-6"
+          className="w-full max-w-lg bg-white border border-gray-300 rounded-4xl p-6"
         >
           <div className="mb-2">
             <div className="flex items-center justify-between">
@@ -124,18 +133,29 @@ export default function MoradoresForm() {
                 to="/moradores"
                 aria-label="Voltar para moradores"
                 title="Voltar"
-                className="font-extrabold  text-gray-600 p-1 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                className="font-extrabold text-gray-600 p-1 text-sm rounded-md hover:bg-gray-300 transition-colors"
               >
                 <CornerDownLeft />
               </Link>
             </div>
 
-            <h1 className="text-3xl font-medium">{isEditar ? "Editar morador" : "Morador"}</h1>
+            <h1 className="text-lg font-bold mt-2">
+              {isEditar ? "Editar morador" : "Morador"}
+            </h1>
+
+            <span className="text-xs text-gray-500 ">
+              {isEditar
+                ? "Edite as informações do morador"
+                : "Realize o cadastro do morador"}
+            </span>
           </div>
 
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-nome">Nome Completo</label>
+              <label htmlFor="input-nome" className={classeLabel}>
+                Nome Completo
+              </label>
+
               <input
                 id="input-nome"
                 type="text"
@@ -150,7 +170,10 @@ export default function MoradoresForm() {
 
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-cpf">CPF</label>
+              <label htmlFor="input-cpf" className={classeLabel}>
+                CPF
+              </label>
+
               <InputMask
                 id="input-cpf"
                 type="text"
@@ -168,7 +191,10 @@ export default function MoradoresForm() {
 
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-telefone">Telefone</label>
+              <label htmlFor="input-telefone" className={classeLabel}>
+                Telefone
+              </label>
+
               <InputMask
                 id="input-telefone"
                 type="tel"
@@ -185,7 +211,10 @@ export default function MoradoresForm() {
 
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-bloco">Bloco</label>
+              <label htmlFor="input-bloco" className={classeLabel}>
+                Bloco
+              </label>
+
               <input
                 id="input-bloco"
                 type="text"
@@ -200,7 +229,10 @@ export default function MoradoresForm() {
 
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-apartamento">Apartamento</label>
+              <label htmlFor="input-apartamento" className={classeLabel}>
+                Apartamento
+              </label>
+
               <input
                 id="input-apartamento"
                 type="text"
@@ -215,9 +247,7 @@ export default function MoradoresForm() {
 
           <button
             type="submit"
-            className={`w-full font-extrabold text-white py-2 px-3 rounded-md transition-colors cursor-pointer mt-2 ${
-              isEditar ? "bg-blue-950 hover:bg-blue-900" : "bg-orange-600 hover:bg-orange-700"
-            }`}
+            className="w-full text-xs font-extrabold text-white p-2 rounded-md transition-colors cursor-pointer mt-2 bg-neutral-900 hover:bg-neutral-700"
           >
             {isEditar ? "EDITAR" : "CADASTRAR"}
           </button>

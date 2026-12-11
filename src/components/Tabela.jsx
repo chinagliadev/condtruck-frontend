@@ -85,7 +85,7 @@ export default function Tabela({
             {itens.map((item, index) => (
               <tr
                 key={item.id ?? index}
-                className="hover:bg-orange-50 transition-colors duration-200"
+                className="hover:bg-neutral-50 transition-colors duration-200"
               >
                 {colunas.map((coluna) => (
                   <td

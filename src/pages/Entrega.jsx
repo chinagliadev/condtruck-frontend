@@ -173,6 +173,7 @@ export default function Entrega() {
           textoButton="Entrega"
           icon={BoxIcon}
           rotaCadastro="/entrega/cadastro"
+          isBackground={false}
         >
           <Tabela
             colunas={colunas}
@@ -191,7 +192,7 @@ export default function Entrega() {
                   <button
                     type="button"
                     aria-label="Editar entrega"
-                    className="bg-blue-950 text-white p-2 rounded-md cursor-pointer hover:bg-blue-800 transition-colors"
+                    className="bg-neutral-900 text-white p-2 rounded-md cursor-pointer hover:bg-neutral-700 transition-colors"
                     onClick={() => navigate(`/entrega/cadastro/${entrega.id}`)}
                     title="Editar Entrega"
                   >
@@ -201,7 +202,7 @@ export default function Entrega() {
                   <button
                     type="button"
                     aria-label="Registrar retirada"
-                    className="flex items-center gap-1 bg-green-600 text-white text-sm p-2 rounded-md cursor-pointer hover:bg-green-700 transition-colors"
+                    className="flex items-center gap-1 bg-neutral-700 text-white text-sm p-2 rounded-md cursor-pointer hover:bg-neutral-600 transition-colors"
                     onClick={() => abrirModal(entrega)}
                     title="Retirada"
                   >

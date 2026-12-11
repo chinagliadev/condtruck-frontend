@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react"
 import { Import, Loader2, Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,18 +21,21 @@ const OPCOES_STATUS = [
 ]
 
 export const CAMPO =
-  "h-9 w-full rounded-md border border-gray-300 bg-white px-2 " +
-  "focus:border-blue-950 focus:outline-none focus:ring-2 focus:ring-blue-200"
+  "h-9 w-full rounded-md border border-gray-300 bg-white px-2 text-sm " +
+  "placeholder:text-xs focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200"
 
 const BOTAO_DESABILITADO = "disabled:cursor-not-allowed disabled:opacity-60"
 
+const CLASSE_BOTAO =
+  `h-9 w-full cursor-pointer gap-2 text-xs font-semibold sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`
+
 /**
  * @param {Object} props
- * @param {(filtros: Object) => void} [props.onBuscar] - Chamada ao buscar ou limpar
- * @param {(filtros: Object) => Promise<void>} [props.onExportar] - Se passada, exibe o botão "Exportar Excel"
- * @param {string[]} [props.extras=[]] - Filtros extras ("status", "periodo")
- * @param {Object} [props.valoresIniciais] - Valores iniciais do formulário
- * @param {boolean} [props.carregando=false] - true enquanto a página busca os dados; trava Buscar e Limpar
+ * @param {(filtros: Object) => void} [props.onBuscar]
+ * @param {(filtros: Object) => Promise<void>} [props.onExportar]
+ * @param {string[]} [props.extras=[]]
+ * @param {Object} [props.valoresIniciais]
+ * @param {boolean} [props.carregando=false]
  */
 export default function FiltroTabela({
   onBuscar,
@@ -95,13 +99,14 @@ export default function FiltroTabela({
         setBlocos([])
       }
     }
+
     carregarBloco()
   }, [])
 
   return (
     <form
       onSubmit={pesquisar}
-      className="mt-5 grid grid-cols-1 gap-3 rounded-sm bg-white p-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center"
+      className="mt-5 grid grid-cols-1 gap-3 rounded-sm bg-white p-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center "
     >
       <input
         name="pesquisa"
@@ -165,9 +170,13 @@ export default function FiltroTabela({
       <Button
         type="submit"
         disabled={ocupado}
-        className={`h-9 w-full cursor-pointer gap-2 bg-blue-950 text-white hover:bg-blue-800 sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`}
+        className={`${CLASSE_BOTAO} bg-neutral-900 text-white hover:bg-neutral-700`}
       >
-        {carregando ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
+        {carregando ? (
+          <Loader2 size={16} className="animate-spin" />
+        ) : (
+          <Search size={16} />
+        )}
         {carregando ? "Buscando..." : "Buscar"}
       </Button>
 
@@ -176,9 +185,9 @@ export default function FiltroTabela({
         variant="outline"
         onClick={limpar}
         disabled={ocupado}
-        className={`h-9 w-full cursor-pointer gap-2 border-gray-300 text-gray-700 hover:bg-gray-100 sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`}
+        className={`${CLASSE_BOTAO} border-gray-300 text-gray-700 hover:bg-gray-100`}
       >
-        <X size={18} />
+        <X size={16} />
         Limpar
       </Button>
 
@@ -187,9 +196,13 @@ export default function FiltroTabela({
           type="button"
           onClick={exportar}
           disabled={ocupado}
-          className={`h-9 w-full cursor-pointer gap-2 bg-green-800 text-white hover:bg-green-700 sm:col-span-2 lg:w-auto ${BOTAO_DESABILITADO}`}
+          className={`${CLASSE_BOTAO} bg-neutral-700 text-white hover:bg-neutral-600`}
         >
-          {exportando ? <Loader2 size={18} className="animate-spin" /> : <Import size={18} />}
+          {exportando ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : (
+            <Import size={16} />
+          )}
           {exportando ? "Exportando..." : "Exportar Excel"}
         </Button>
       )}

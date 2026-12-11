@@ -8,7 +8,7 @@ import MensagemError from "../components/MensagemError"
 import { criarUsuario } from "../service/UsuarioService"
 import { notificacaoToast } from "../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../constants/TipoErro"
-import capaLogin from "../../src/assets/img/capa-login.png"
+import nechi from "../../src/assets/img/logo-nechi.jpeg"
 
 const schema = yup
   .object({
@@ -23,6 +23,13 @@ const schema = yup
       .min(8, "A senha deve ter no mínimo 8 caracteres"),
   })
   .required()
+
+const classeInput = (erro) =>
+  `border py-2 px-3 rounded-md text-sm placeholder:text-xs ${
+    erro ? "border-red-400 border-2" : "border-blue-950"
+  }`
+
+const classeLabel = "text-sm text-gray-700 font-semibold"
 
 export default function Cadastro() {
   const navigate = useNavigate()
@@ -41,7 +48,12 @@ export default function Cadastro() {
     try {
       await criarUsuario(data)
       setError("")
-      notificacaoToast("Cadastro realizado com sucesso", FEEDBACK_CODE.SUCCESS)
+
+      notificacaoToast(
+        "Cadastro realizado com sucesso",
+        FEEDBACK_CODE.SUCCESS
+      )
+
       navigate("/")
     } catch (error) {
       let mensagemError = ""
@@ -56,100 +68,102 @@ export default function Cadastro() {
 
   return (
     <main className="min-h-screen grid grid-cols-1 lg:grid-cols-3">
-
-      {/* Coluna do formulário */}
       <div className="flex items-center justify-center p-6 lg:col-span-1">
         <form
           onSubmit={handleSubmit(onSubmitFormCadastro)}
           noValidate
           className="bg-white rounded-lg p-6 flex flex-col gap-4 w-full max-w-sm"
         >
-          <div className="mb-2 text-center">
-            <h1 className="font-bold text-orange-600 text-4xl">
-              Condo<span className="text-blue-950">Track</span>
+          <div className="mb-2 text-start">
+            <h1 className="font-bold text-black text-3xl">
+              CADASTRO
             </h1>
-            <span className="text-gray-400 text-sm">
+
+            <span className="text-gray-500 text-xs">
               Crie sua conta para gerenciar as encomendas do condomínio
             </span>
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="input-nome">Nome Completo</label>
+            <label htmlFor="input-nome" className={classeLabel}>
+              Nome Completo
+            </label>
+
             <input
               id="input-nome"
               type="text"
-              className={`border p-2 rounded-md ${
-                errors.nome ? "border-red-400 border-2" : "border-blue-950"
-              }`}
+              placeholder="Digite seu nome completo"
+              autoComplete="name"
+              className={classeInput(errors.nome)}
               {...register("nome")}
             />
+
             <MensagemError mensagem={errors.nome?.message} />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="input-email">Email</label>
+            <label htmlFor="input-email" className={classeLabel}>
+              Email
+            </label>
+
             <input
               id="input-email"
               type="email"
-              className={`border p-2 rounded-md ${
-                errors.email ? "border-red-400 border-2" : "border-blue-950"
-              }`}
+              placeholder="Digite seu email"
+              autoComplete="email"
+              className={classeInput(errors.email)}
               {...register("email")}
             />
+
             <MensagemError mensagem={errors.email?.message} />
           </div>
 
           <div className="flex flex-col gap-1">
-            <label htmlFor="input-senha">Senha</label>
+            <label htmlFor="input-senha" className={classeLabel}>
+              Senha
+            </label>
+
             <input
               id="input-senha"
               type="password"
-              className={`border p-2 rounded-md ${
-                errors.senha ? "border-red-400 border-2" : "border-blue-950"
-              }`}
+              placeholder="Digite sua senha"
+              autoComplete="new-password"
+              className={classeInput(errors.senha)}
               {...register("senha")}
             />
+
             <MensagemError mensagem={errors.senha?.message} />
           </div>
 
-          {error && <div className="bg-red-200 p-2 rounded-md">{error}</div>}
-
           <button
             type="submit"
-            className="w-full font-extrabold bg-orange-600 text-white p-2 rounded-md hover:bg-orange-700 transition-colors cursor-pointer"
+            className="w-full text-xs font-extrabold bg-black text-white py-3 px-2 rounded-md hover:bg-gray-900 transition-colors cursor-pointer"
           >
             CADASTRAR
           </button>
 
-          <p className="text-center text-sm">
+          {error && (
+            <div className="bg-red-100 text-red-700 text-xs p-3 rounded-md">
+              {error}
+            </div>
+          )}
+
+          <p className="text-center text-xs text-gray-600">
             Já possui cadastro?
-            <Link to="/" className="text-orange-800 font-semibold">
-              {" "}Faça login aqui
+            <Link to="/" className="text-black font-semibold ml-1">
+              Faça login aqui
             </Link>
           </p>
         </form>
       </div>
 
-      {/* Coluna da imagem */}
-      <div className="relative hidden lg:block lg:col-span-2 overflow-hidden bg-orange-600">
+      <div className="relative hidden lg:block lg:col-span-2 overflow-hidden background-main">
         <img
-          src={capaLogin}
+          src={nechi}
           alt="Ilustração de cadastro"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 w-full h-full object-contain object-center"
         />
-
-        <div className="absolute inset-0 bg-blue-950/60" />
-
-        <div className="absolute bottom-12 left-12 right-12 text-white">
-          <h2 className="text-3xl font-bold">
-            Suas encomendas, sempre sob controle.
-          </h2>
-          <p className="mt-2 text-white/80">
-            Registre, acompanhe e avise os moradores em poucos cliques.
-          </p>
-        </div>
       </div>
-
     </main>
   )
 }

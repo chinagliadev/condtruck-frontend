@@ -87,7 +87,7 @@ export default function EntregasMorador() {
             </div>
 
             <h1 className="text-sm font-normal leading-snug wrap-break-words">
-              <span className="font-bold text-blue-950">
+              <span className="font-bold text-neutral-900">
                 {morador ? morador.nome : ""}
               </span>
             </h1>
@@ -96,14 +96,14 @@ export default function EntregasMorador() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mt-1 text-sm text-gray-600">
             <p>
               Bloco:{" "}
-              <span className="font-bold text-blue-950">
+              <span className="font-bold text-neutral-900">
                 {morador ? morador.bloco : ""}
               </span>
             </p>
 
             <p>
               Apartamento:{" "}
-              <span className="font-bold text-blue-950">
+              <span className="font-bold text-neutral-900">
                 {morador ? morador.apartamento : ""}
               </span>
             </p>
@@ -126,7 +126,7 @@ export default function EntregasMorador() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") pesquisar()
                   }}
-                  className="w-full min-w-0 border p-2 rounded-md border-blue-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-950/20"
+                  className="w-full min-w-0 border p-2 rounded-md border-neutral-300 text-sm focus:outline-none focus:border-neutral-500 focus:ring-2 focus:ring-neutral-200"
                 />
 
                 <button
@@ -134,7 +134,7 @@ export default function EntregasMorador() {
                   onClick={pesquisar}
                   aria-label="Pesquisar entregas"
                   title="Pesquisar"
-                  className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 bg-blue-950 hover:bg-blue-900 text-white font-bold text-sm px-4 py-2 rounded-md transition-colors cursor-pointer"
+                  className="w-full sm:w-auto shrink-0 flex items-center justify-center gap-2 bg-neutral-900 hover:bg-neutral-700 text-white font-bold text-sm px-4 py-2 rounded-md transition-colors cursor-pointer"
                 >
                   <Search size={16} />
                   Buscar
@@ -170,7 +170,7 @@ export default function EntregasMorador() {
                   className="w-full shrink-0 border-gray-200 flex flex-row flex-wrap items-center justify-between gap-3 py-3"
                 >
                   <ItemContent className="flex-1 min-w-0 gap-1 items-start text-left">
-                    <ItemTitle className="w-full text-blue-950 font-bold text-sm sm:text-base text-left wrap-break-words">
+                    <ItemTitle className="w-full text-neutral-900 font-bold text-sm sm:text-base text-left wrap-break-words">
                       {entrega.plataforma ?? "Não informado"}
                     </ItemTitle>
 
@@ -195,7 +195,7 @@ export default function EntregasMorador() {
                     <ItemFooter className="w-full flex flex-row flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2 text-xs text-gray-500 text-left">
                       <span className="wrap-break-words">
                         Retirada por{" "}
-                        <span className="font-semibold text-blue-950">
+                        <span className="font-semibold text-neutral-900">
                           {entrega.retiradaPor ?? "não informado"}
                         </span>
                       </span>

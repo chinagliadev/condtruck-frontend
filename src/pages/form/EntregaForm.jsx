@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from "react"
 import Header from "../../components/Header"
 import Logotipo from "../../components/Logotipo"
@@ -10,7 +11,11 @@ import MensagemError from "../../components/MensagemError"
 import { notificacaoToast } from "../../components/NotificacaoToast"
 import { FEEDBACK_CODE } from "../../constants/TipoErro"
 import { buscarMorador, buscarMoradorPorId } from "../../service/MoradorService"
-import { buscarEntregaPorId, criarEntrega, atualizarEntrega } from "../../service/EntregaService"
+import {
+  buscarEntregaPorId,
+  criarEntrega,
+  atualizarEntrega,
+} from "../../service/EntregaService"
 import {
   Combobox,
   ComboboxButton,
@@ -43,7 +48,10 @@ const PLATAFORMAS = [
 ]
 
 const resolverPlataforma = (valorApi) =>
-  PLATAFORMAS.find((p) => p.valor === valorApi || p.rotulo === valorApi)?.valor ?? "OUTROS"
+  PLATAFORMAS.find(
+    (plataforma) =>
+      plataforma.valor === valorApi || plataforma.rotulo === valorApi
+  )?.valor ?? "OUTROS"
 
 const schema = yup
   .object({
@@ -54,8 +62,19 @@ const schema = yup
   .required()
 
 const classeInput = (erro) =>
-  `border p-2 rounded-md ${erro ? "border-red-400 border-2" : "border-blue-950"}`
+  `border py-1 px-2 rounded-md placeholder:text-xs ${
+    erro
+      ? "border-red-400 border-2"
+      : "border-blue-950"
+  }`
 
+const classeLabel = "text-sm text-gray-700 font-semibold"
+
+/**
+ * Cria o componente de cadastro e edição de entregas
+ *
+ * @returns {JSX.Element} Renderiza o formulário de entregas
+ */
 export default function EntregaForm() {
   const {
     register,
@@ -66,7 +85,11 @@ export default function EntregaForm() {
   } = useForm({
     resolver: yupResolver(schema),
     mode: "onTouched",
-    defaultValues: { moradorId: "", plataforma: "OUTROS", descricao: "" },
+    defaultValues: {
+      moradorId: "",
+      plataforma: "OUTROS",
+      descricao: "",
+    },
   })
 
   const [moradores, setMoradores] = useState([])
@@ -74,8 +97,9 @@ export default function EntregaForm() {
   const [moradorSelecionado, setMoradorSelecionado] = useState(null)
   const [foto, setFoto] = useState(null)
   const [previewFoto, setPreviewFoto] = useState(null)
-  const [fotoAtual, setFotoAtual] = useState(null) // foto que já está salva na entrega (modo editar)
+  const [fotoAtual, setFotoAtual] = useState(null)
   const [arrastando, setArrastando] = useState(false)
+
   const inputFotoRef = useRef(null)
   const navigate = useNavigate()
   const { id } = useParams()
@@ -96,9 +120,8 @@ export default function EntregaForm() {
       const morador = await buscarMoradorPorId(data.moradorId)
 
       setMoradorSelecionado(morador ?? null)
-      // AJUSTE: troque "fotoUrl" pelo nome real do campo no EntregaResponse.
-      // Se vier caminho relativo, prefixe com a base da API (ex.: `${import.meta.env.VITE_API_URL}${data.fotoUrl}`).
       setFotoAtual(data.fotoUrl ?? null)
+
       reset({
         moradorId: String(data.moradorId),
         plataforma: resolverPlataforma(data.plataforma),
@@ -137,7 +160,14 @@ export default function EntregaForm() {
     }
 
     const formData = new FormData()
-    formData.append("entrega", new Blob([JSON.stringify(entrega)], { type: "application/json" }))
+
+    formData.append(
+      "entrega",
+      new Blob([JSON.stringify(entrega)], {
+        type: "application/json",
+      })
+    )
+
     if (foto) {
       formData.append("foto", foto)
     }
@@ -150,28 +180,43 @@ export default function EntregaForm() {
       }
 
       notificacaoToast(
-        isEditar ? "Entrega atualizada com sucesso" : "Entrega cadastrada com sucesso",
+        isEditar
+          ? "Entrega atualizada com sucesso"
+          : "Entrega cadastrada com sucesso",
         FEEDBACK_CODE.SUCCESS
       )
+
       navigate("/entrega")
     } catch (error) {
       const mensagemApi = error.response?.data?.message
-      notificacaoToast(mensagemApi || "Erro ao salvar a entrega", FEEDBACK_CODE.ERROR)
+
+      notificacaoToast(
+        mensagemApi || "Erro ao salvar a entrega",
+        FEEDBACK_CODE.ERROR
+      )
     }
   }
 
   const selecionarFoto = (arquivo) => {
     if (!arquivo) return
+
     if (!arquivo.type.startsWith("image/")) {
-      notificacaoToast("Selecione um arquivo de imagem", FEEDBACK_CODE.ERROR)
+      notificacaoToast(
+        "Selecione um arquivo de imagem",
+        FEEDBACK_CODE.ERROR
+      )
       return
     }
+
     setFoto(arquivo)
   }
 
   const removerFoto = () => {
     setFoto(null)
-    if (inputFotoRef.current) inputFotoRef.current.value = ""
+
+    if (inputFotoRef.current) {
+      inputFotoRef.current.value = ""
+    }
   }
 
   const aoSoltarFoto = (e) => {
@@ -180,7 +225,6 @@ export default function EntregaForm() {
     selecionarFoto(e.dataTransfer.files?.[0])
   }
 
-  // Nova foto escolhida tem prioridade; senão mostra a foto que já está salva
   const imagemExibida = previewFoto ?? fotoAtual
   const exibindoFotoAtual = !previewFoto && Boolean(fotoAtual)
 
@@ -192,11 +236,12 @@ export default function EntregaForm() {
         <form
           onSubmit={handleSubmit(onSubmitFormEntrega)}
           noValidate
-          className="w-full max-w-lg bg-white border border-gray-300 rounded-md p-6"
+          className="w-full max-w-lg bg-white border border-gray-300 rounded-4xl p-6"
         >
           <div className="mb-2">
             <div className="flex items-center justify-between">
               <Logotipo />
+
               <Link
                 to="/entrega"
                 aria-label="Voltar para entregas"
@@ -207,22 +252,34 @@ export default function EntregaForm() {
               </Link>
             </div>
 
-            <h1 className="text-lg md:text-3xl font-medium">
+            <h1 className="text-lg font-bold mt-2">
               {isEditar ? "Editar entrega" : "Nova entrega"}
             </h1>
+
+            <span className="text-xs text-gray-500">
+              {isEditar
+                ? "Edite as informações da entrega"
+                : "Realize o cadastro da entrega"}
+            </span>
           </div>
 
+          {/* Morador */}
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-morador">Morador</label>
+              <label htmlFor="input-morador" className={classeLabel}>
+                Morador
+              </label>
 
               <Combobox
                 value={moradorSelecionado ?? null}
                 onChange={(morador) => {
                   setMoradorSelecionado(morador ?? null)
-                  setValue("moradorId", morador ? String(morador.id) : "", {
-                    shouldValidate: true,
-                  })
+
+                  setValue(
+                    "moradorId",
+                    morador ? String(morador.id) : "",
+                    { shouldValidate: true }
+                  )
                 }}
                 onClose={() => setPesquisa("")}
               >
@@ -233,10 +290,15 @@ export default function EntregaForm() {
                     autoComplete="off"
                     className={`w-full bg-white text-black pr-8 ${classeInput(errors.moradorId)}`}
                     displayValue={(morador) =>
-                      morador ? `${morador.nome} - Bloco ${morador.bloco}, Apto ${morador.apartamento}` : ""
+                      morador
+                        ? `${morador.nome} - Bloco ${morador.bloco}, Apto ${morador.apartamento}`
+                        : ""
                     }
-                    onChange={(event) => setPesquisa(event.target.value)}
+                    onChange={(event) =>
+                      setPesquisa(event.target.value)
+                    }
                   />
+
                   <ComboboxButton className="absolute inset-y-0 right-0 px-2.5">
                     <ChevronDown className="size-4" />
                   </ComboboxButton>
@@ -250,14 +312,26 @@ export default function EntregaForm() {
                     <ComboboxOption
                       key={morador.id}
                       value={morador}
-                      className="group flex items-center gap-2 rounded-md px-3 py-1.5 cursor-pointer data-focus:bg-orange-50"
+                      className="group flex items-center gap-2 rounded-md px-3 py-1.5 cursor-pointer data-focus:bg-neutral-100"
                     >
                       <Check className="invisible size-4 group-data-selected:visible" />
+
                       <div className="flex flex-col">
-                        <span className="font-semibold text-gray-900">{morador.nome}</span>
-                        <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-gray-500">
-                          {morador.cpf && <span>{mascaraCPFCensurado(morador.cpf)}</span>}
-                          {morador.cpf && <span className="text-gray-300">•</span>}
+                        <span className="font-semibold text-gray-900">
+                          {morador.nome}
+                        </span>
+
+                        <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500">
+                          {morador.cpf && (
+                            <span>
+                              {mascaraCPFCensurado(morador.cpf)}
+                            </span>
+                          )}
+
+                          {morador.cpf && (
+                            <span className="text-gray-300">•</span>
+                          )}
+
                           <span>Bloco {morador.bloco}</span>
                           <span className="text-gray-300">•</span>
                           <span>Apto {morador.apartamento}</span>
@@ -272,27 +346,39 @@ export default function EntregaForm() {
             </div>
           </div>
 
+          {/* Plataforma */}
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-plataforma">Plataforma</label>
+              <label htmlFor="input-plataforma" className={classeLabel}>
+                Plataforma
+              </label>
+
               <select
                 id="input-plataforma"
                 className={classeInput(errors.plataforma)}
                 {...register("plataforma")}
               >
                 {PLATAFORMAS.map((plataforma) => (
-                  <option key={plataforma.valor} value={plataforma.valor}>
+                  <option
+                    key={plataforma.valor}
+                    value={plataforma.valor}
+                  >
                     {plataforma.rotulo}
                   </option>
                 ))}
               </select>
+
               <MensagemError mensagem={errors.plataforma?.message} />
             </div>
           </div>
 
+          {/* Descrição */}
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <label htmlFor="input-descricao">Descrição</label>
+              <label htmlFor="input-descricao" className={classeLabel}>
+                Descrição
+              </label>
+
               <textarea
                 id="input-descricao"
                 rows={3}
@@ -300,13 +386,15 @@ export default function EntregaForm() {
                 className={classeInput(errors.descricao)}
                 {...register("descricao")}
               />
+
               <MensagemError mensagem={errors.descricao?.message} />
             </div>
           </div>
 
+          {/* Foto */}
           <div className="mb-2 mt-2">
             <div className="flex flex-col gap-1">
-              <span>Foto da entrega</span>
+              <span className={classeLabel}>Foto da entrega</span>
 
               <div className="relative">
                 <label
@@ -316,13 +404,15 @@ export default function EntregaForm() {
                     setArrastando(true)
                   }}
                   onDragLeave={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget)) setArrastando(false)
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setArrastando(false)
+                    }
                   }}
                   onDrop={aoSoltarFoto}
-                  className={`flex flex-col items-center justify-center gap-2 w-full min-h-48 p-4 text-center rounded-md border-2 border-dashed cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-orange-500 ${
+                  className={`flex flex-col items-center justify-center gap-2 w-full min-h-48 p-4 text-center rounded-md border-2 border-dashed cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-neutral-300 ${
                     arrastando
-                      ? "border-orange-600 bg-orange-50"
-                      : "border-blue-950/40 bg-gray-50 hover:bg-gray-100"
+                      ? "border-neutral-500 bg-neutral-100"
+                      : "border-neutral-300 bg-gray-50 hover:bg-gray-100"
                   }`}
                 >
                   <input
@@ -331,7 +421,9 @@ export default function EntregaForm() {
                     type="file"
                     accept="image/*"
                     capture="environment"
-                    onChange={(e) => selecionarFoto(e.target.files?.[0])}
+                    onChange={(e) =>
+                      selecionarFoto(e.target.files?.[0])
+                    }
                     className="sr-only"
                   />
 
@@ -342,17 +434,23 @@ export default function EntregaForm() {
                         alt="Preview da foto da entrega"
                         className="max-h-40 rounded-md border border-gray-300 object-contain"
                       />
-                      <span className="text-sm text-gray-500">
-                        {exibindoFotoAtual ? "Foto atual. " : ""}Clique ou arraste para trocar
+
+                      <span className="text-xs text-gray-500">
+                        {exibindoFotoAtual ? "Foto atual. " : ""}
+                        Clique ou arraste para trocar
                       </span>
                     </>
                   ) : (
                     <>
                       <ImagePlus className="size-10 text-gray-400" />
-                      <span className="font-semibold text-gray-700">
+
+                      <span className="text-sm font-semibold text-gray-700">
                         Arraste a foto da entrega aqui
                       </span>
-                      <span className="text-sm text-gray-500">ou clique para selecionar</span>
+
+                      <span className="text-xs text-gray-500">
+                        ou clique para selecionar
+                      </span>
                     </>
                   )}
                 </label>
@@ -373,8 +471,7 @@ export default function EntregaForm() {
 
           <button
             type="submit"
-            className={`w-full font-extrabold text-white py-2 px-3 rounded-md transition-colors cursor-pointer mt-2 ${isEditar ? "bg-blue-950 hover:bg-blue-900" : "bg-orange-600 hover:bg-orange-700"
-              }`}
+            className="w-full text-xs font-extrabold text-white p-2 rounded-md transition-colors cursor-pointer mt-2 bg-neutral-900 hover:bg-neutral-700"
           >
             {isEditar ? "EDITAR" : "CADASTRAR"}
           </button>

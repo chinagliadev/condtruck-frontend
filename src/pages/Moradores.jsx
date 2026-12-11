@@ -90,7 +90,7 @@ export default function Moradores() {
       <div className="grid grid-cols-12 gap-4 py-4 px-4 md:px-14">
         <Menu />
 
-        <SessaoMenu titulo="Moradores" textoButton="Morador" icon={UserGroup} rotaCadastro="/moradores/cadastro">
+        <SessaoMenu titulo="Moradores" textoButton="Morador" icon={UserGroup} rotaCadastro="/moradores/cadastro" isBackground={false}>
           <Tabela
             colunas={colunas}
             itens={moradores}
@@ -104,7 +104,7 @@ export default function Moradores() {
                 <button
                   type="button"
                   aria-label="Editar morador"
-                  className="bg-blue-950 text-white p-2 rounded-md cursor-pointer hover:bg-blue-800 transition-colors"
+                  className="bg-neutral-900 text-white p-2 rounded-md cursor-pointer hover:bg-neutral-700 transition-colors"
                   onClick={() => navigate(`/moradores/cadastro/${morador.id}`)}
                   title="Editar morador"
                 >
@@ -124,7 +124,7 @@ export default function Moradores() {
                 <button
                   type="button"
                   aria-label="Ver entregas do morador"
-                  className="bg-orange-600 text-white p-2 rounded-md cursor-pointer hover:bg-orange-400 transition-colors"
+                  className="bg-neutral-700 text-white p-2 rounded-md cursor-pointer hover:bg-neutral-600 transition-colors"
                   onClick={() => navigate(`/moradores/${morador.id}/entrega`)}
                   title="Ver entrega do morador"
                 >
