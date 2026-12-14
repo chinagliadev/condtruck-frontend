@@ -12,7 +12,19 @@ import { buscarMorador } from "../../service/MoradorService"
 import { mascaraCPFCensurado } from "../../utils/MaskUtil"
 import MensagemError from "../../components/MensagemError"
 
-export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome }) {
+const classeInput = (erro) =>
+  `border py-1 px-2 rounded-md placeholder:text-xs ${
+    erro
+      ? "border-red-400 border-2"
+      : "border-blue-950"
+  }`
+
+export default function ModalRetiradaEntrega({
+  open,
+  onClose,
+  onConfirm,
+  nome,
+}) {
   const [moradores, setMoradores] = useState([])
   const [pesquisa, setPesquisa] = useState("")
   const [moradorSelecionado, setMoradorSelecionado] = useState(null)
@@ -26,7 +38,10 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
     const carregar = async () => {
       try {
         const data = await buscarMorador(pesquisa)
-        if (ativo) setMoradores(data?.content ?? [])
+
+        if (ativo) {
+          setMoradores(data?.content ?? [])
+        }
       } catch (error) {
         console.log(error)
       }
@@ -44,6 +59,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
       setMoradorSelecionado(null)
       setPesquisa("")
       setErro("")
+      setMoradores([])
     }
   }, [open])
 
@@ -100,7 +116,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
           <div className="flex flex-col gap-1 mt-3">
             <label
               htmlFor="input-morador-retirada"
-              className="text-xs font-medium"
+              className="text-sm text-gray-700 font-semibold"
             >
               Retirado por
             </label>
@@ -118,9 +134,7 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
                   id="input-morador-retirada"
                   placeholder="Digite o nome do morador..."
                   autoComplete="off"
-                  className={`w-full bg-white text-black pr-8 border p-2 rounded-md ${
-                    erro ? "border-red-400 border-2" : "border-neutral-300 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200"
-                  }`}
+                  className={`w-full bg-white text-black pr-8 ${classeInput(erro)}`}
                   displayValue={(morador) =>
                     morador
                       ? `${morador.nome} - Bloco ${morador.bloco}, Apto ${morador.apartamento}`
@@ -153,7 +167,9 @@ export default function ModalRetiradaEntrega({ open, onClose, onConfirm, nome })
 
                       <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-gray-500">
                         {morador.cpf && (
-                          <span>{mascaraCPFCensurado(morador.cpf)}</span>
+                          <span>
+                            {mascaraCPFCensurado(morador.cpf)}
+                          </span>
                         )}
 
                         {morador.cpf && (

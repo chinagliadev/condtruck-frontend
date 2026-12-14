@@ -509,7 +509,7 @@ export default function Home() {
 
             <div className="col-span-12 xl:col-span-4 flex flex-col gap-4 min-w-0">
 
-              <section className="bg-white border border-neutral-200 rounded-3xl p-8 shadow-sm">
+              <section className="bg-white border border-neutral-200 rounded-3xl p-8 ">
                 <div className="flex flex-col items-center text-center">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100">
                     <Box size={20} className="text-neutral-900" />

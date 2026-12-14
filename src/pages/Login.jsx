@@ -47,6 +47,10 @@ export default function Login() {
       await login(data)
       navigate("/home")
     } catch (error) {
+      if (error.response?.status === 429) {
+        setError("Você atingiu o limite de 5 tentativas. Tente novamente em 30 minutos.")
+        return
+      }
       setError(error.response?.data?.message || "Email ou senha inválidos")
     }
   }
